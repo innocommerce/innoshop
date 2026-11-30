@@ -14,7 +14,7 @@
     "resolve-url-loader": "^5.0.0",
     "sass": "^1.108.2",
     "sass-embedded": "^1.108.2",
-    "vite": "^8.3.8"
+    "vite": "^8.4.0"
   },
   "dependencies": {
     "bootstrap": "^5.3.9",
