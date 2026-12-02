@@ -38,7 +38,7 @@ return [
     'queue_redis_down'        => 'Redis Down',
     'queue_redis_down_hint'   => 'Cannot connect to Redis — queue status unknown. Redis is the queue backend; status refreshes automatically once it is reachable again.',
     'queue_workers_down'      => 'Workers Down',
-    'queue_workers_down_hint' => 'No queue consumer is running (Horizon / queue:work) — pending jobs will not be processed. Check the supervisord daemon and restart Horizon. This indicator may lag up to 15 seconds behind an actual process death.',
+    'queue_workers_down_hint' => 'No queue consumer is running (Horizon / queue:work) — pending jobs will not be processed. Check the supervisord daemon and restart the consumer process. This indicator may lag up to 15 seconds behind an actual process death.',
     'queue_workers_running'   => 'Running',
     'queue_masters'           => 'Horizon masters',
     'queue_view_horizon'      => 'Open Horizon Dashboard',

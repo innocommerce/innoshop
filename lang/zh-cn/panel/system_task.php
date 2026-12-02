@@ -38,7 +38,7 @@ return [
     'queue_redis_down'        => 'Redis 不可达',
     'queue_redis_down_hint'   => 'Redis 连接失败，队列状态未知。Redis 是队列的存储后端，连接恢复后状态自动更新。',
     'queue_workers_down'      => '消费进程未运行',
-    'queue_workers_down_hint' => '队列消费进程（Horizon / queue:work）未运行，待处理任务不会被消费。请检查 supervisord 守护并重启 Horizon；进程停止后此状态最多延迟 15 秒更新。',
+    'queue_workers_down_hint' => '队列消费进程（Horizon / queue:work）未运行，待处理任务不会被消费。请检查 supervisord 守护并重启对应进程；进程停止后此状态最多延迟 15 秒更新。',
     'queue_workers_running'   => '运行中',
     'queue_masters'           => 'Horizon 主进程',
     'queue_view_horizon'      => '打开 Horizon 面板',
