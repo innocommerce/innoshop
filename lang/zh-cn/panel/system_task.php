@@ -26,6 +26,7 @@ return [
     'task_visits_aggregate_yesterday'  => '访问统计：昨日汇总（每日 00:05）',
     'task_visits_tag_bots_weekly'      => '访问统计：机器人标记（每周一 03:00）',
     'task_visits_backfill_geo_nightly' => '访问地理数据回填（每日 03:30）',
+    'task_geolite2_download_weekly'    => '访问统计：GeoLite2 国家库更新（每周日 04:00）',
 
     'card_queue'              => '队列',
     'queue_connection'        => '连接方式',
