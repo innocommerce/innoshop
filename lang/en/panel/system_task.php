@@ -26,6 +26,7 @@ return [
     'task_visits_aggregate_yesterday'  => 'Visit stats: yesterday rollup (daily 00:05)',
     'task_visits_tag_bots_weekly'      => 'Visit stats: tag bots (weekly Mon 03:00)',
     'task_visits_backfill_geo_nightly' => 'Visit geo backfill (daily 03:30)',
+    'task_visits_prune_nightly'        => 'Visit stats: prune expired detail rows (daily 00:40)',
     'task_geolite2_download_weekly'    => 'Visit stats: GeoLite2 country DB refresh (weekly Sun 04:00)',
 
     'card_queue'              => 'Queue',
