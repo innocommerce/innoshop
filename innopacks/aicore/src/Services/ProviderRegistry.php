@@ -102,10 +102,10 @@ class ProviderRegistry
         'minimax' => [
             'name'     => 'MiniMax',
             'driver'   => 'deepseek',
-            'base_url' => 'https://api.minimax.chat/v1',
+            'base_url' => 'https://api.minimax.io/v1',
             'logo'     => '/images/ai/minimax.svg',
             'models'   => [
-                'text'  => 'MiniMax-Text-01',
+                'text'  => 'MiniMax-M3.1-Flash',
                 'image' => 'image-01',
             ],
         ],
@@ -284,6 +284,12 @@ class ProviderRegistry
     {
         $presets = [];
         foreach (static::$presets as $code => $preset) {
+            if ($code === 'minimax') {
+                $presets[] = array_merge($preset, ['code' => $code, 'name' => 'MiniMax (Global)']);
+
+                $preset['name']     = 'MiniMax (China)';
+                $preset['base_url'] = 'https://api.minimaxi.com/v1';
+            }
             $presets[] = array_merge(['code' => $code], $preset);
         }
 
@@ -317,6 +323,13 @@ class ProviderRegistry
             $apiKey = system_setting("{$code}_api_key");
             if (empty($apiKey)) {
                 continue;
+            }
+
+            // Legacy credentials have no region. Keep their existing destination
+            // and model until the merchant configures a regional preset.
+            if ($code === 'minimax') {
+                $preset['base_url']       = 'https://api.minimax.chat/v1';
+                $preset['models']['text'] = 'MiniMax-Text-01';
             }
 
             $baseUrl = system_setting("{$code}_base_url")
