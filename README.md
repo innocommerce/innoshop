@@ -92,6 +92,16 @@ php artisan key:generate
 php artisan serve
 ```
 
+### Option 4: Deploy on Floo
+
+[Floo](https://getfloo.com) hosts InnoShop in production from a `Dockerfile`
+in your repository, with managed Postgres, S3-compatible storage for product
+images and uploads, a queue worker, and scheduled jobs declared in
+`floo.app.toml`. See [docs/deploy-floo.md](docs/deploy-floo.md) for the full
+guide, including the environment variables and the one-time database seed
+(the web installation wizard only offers MySQL and SQLite, so Floo installs
+seed from the command line).
+
 ## Introduction
 - A globally oriented open source e-commerce system, a culmination of 15 years of continuous industry development.
 - User-friendly, intuitive interface, quick to get started, responsive design.
