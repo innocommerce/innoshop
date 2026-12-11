@@ -195,10 +195,20 @@ class AicoreServiceProvider extends ServiceProvider
     /**
      * Load AI config from system_setting into config('ai.*') for laravel/ai SDK.
      */
-    private function loadAiConfig(): void
+    protected function loadAiConfig(): void
     {
         if (! installed()) {
             return;
+        }
+
+        // The settings have to be in the config before the AI config is built:
+        // the packs that load them (panel / front / restapi) boot after this
+        // provider, so a provider configured in the panel never reached
+        // config('ai.providers.*') and every AI call fell back to the static
+        // config/ai.php defaults — which carry no key unless the environment
+        // provides one.
+        if (function_exists('load_settings')) {
+            load_settings();
         }
 
         app(ProviderRegistry::class)->buildLaravelAiConfig();
