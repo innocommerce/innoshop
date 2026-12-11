@@ -280,11 +280,11 @@ function aiAddProvider() {
   let html = '<div class="modal fade" id="aiAddModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">';
   html += '<div class="modal-header"><h5 class="modal-title">{{ __("aicore::setting_ai.add_provider") }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>';
   html += '<div class="modal-body"><style>.provider-card:hover{border-color:var(--bs-primary);box-shadow:0 0 0 1px var(--bs-primary)}</style><div class="row g-3">';
-  aiPresets.forEach(function(p) {
+  aiPresets.forEach(function(p, index) {
     const exists = aiProviders.some(function(ap) { return ap.code === p.code; });
     if (!exists) {
       html += '<div class="col-6 col-md-4">';
-      html += '<div class="card text-center h-100 provider-card" style="cursor:pointer;" onclick="aiSelectPreset(\'' + p.code + '\')">';
+      html += '<div class="card text-center h-100 provider-card" style="cursor:pointer;" onclick="aiSelectPreset(\'' + p.code + '\', ' + index + ')">';
       html += '<div class="card-body d-flex flex-column align-items-center justify-content-center py-3">';
       if (p.logo) {
         html += '<img src="' + p.logo + '" alt="" width="36" height="36" class="mb-2 rounded" style="object-fit:contain;" onerror="this.style.display=\'none\'">';
@@ -315,7 +315,7 @@ function aiAddProvider() {
   });
 }
 
-function aiSelectPreset(code) {
+function aiSelectPreset(code, presetIndex) {
   const modal = bootstrap.Modal.getInstance(document.getElementById('aiAddModal'));
   modal.hide();
 
@@ -338,7 +338,7 @@ function aiSelectPreset(code) {
       models: { text: 'claude-sonnet-4-6', image: '' }
     });
   } else {
-    const preset = aiPresets.find(function(p) { return p.code === code; });
+    const preset = aiPresets[presetIndex];
     if (preset) {
       aiProviders.push({
         code: preset.code,
