@@ -26,6 +26,10 @@ abstract class BaseSeeder extends Seeder
             DB::statement('PRAGMA foreign_keys = OFF');
             $modelClass::query()->truncate();
             DB::statement('PRAGMA foreign_keys = ON');
+        } elseif (DB::getDriverName() === 'pgsql') {
+            // PostgreSQL has no FOREIGN_KEY_CHECKS toggle; Laravel's
+            // truncate already issues TRUNCATE ... RESTART IDENTITY CASCADE.
+            $modelClass::query()->truncate();
         } else {
             DB::statement('SET FOREIGN_KEY_CHECKS=0');
             $modelClass::query()->truncate();
