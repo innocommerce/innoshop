@@ -20,7 +20,7 @@ class ContentAgentContractTest extends TestCase
     {
         // Instantiating fatals at class load if the override narrows the
         // contract's $prompt type (laravel/ai 1.x widened it to AgentInput).
-        $agent = new ContentAgent();
+        $agent = new ContentAgent;
         $this->assertInstanceOf(Agent::class, $agent);
 
         $contract = (string) (new ReflectionMethod(Agent::class, 'prompt'))->getParameters()[0]->getType();
