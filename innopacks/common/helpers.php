@@ -45,9 +45,21 @@ if (! function_exists('load_settings')) {
             return;
         }
 
-        if (config('inno')) {
+        // The memo cannot be the config key alone: under `config:cache` the
+        // cached file bakes a stale `inno` snapshot, and a guard on it would
+        // early-return on that snapshot forever — every system_setting() read
+        // then keeps serving it while the database moves on (the "MCP toggle
+        // never turns on" regression). Memoize on a container binding instead:
+        // it lives per request (never cached), so the stale snapshot is
+        // overwritten with fresh rows on the first call of every request.
+        // The snapshot still has to be present, though: clearing config('inno')
+        // is how a caller asks for a reload (the AI provider boots before the
+        // packs that load the settings and clears the key for exactly that).
+        if (app()->bound('innoshop.settings.loaded') && config('inno') !== null) {
             return;
         }
+
+        app()->instance('innoshop.settings.loaded', true);
 
         try {
             $result = SettingRepo::getInstance()->groupedSettings();
