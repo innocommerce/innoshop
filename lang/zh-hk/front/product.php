@@ -62,4 +62,12 @@ return [
     'visit_order_to_review'          => '請到個人中心留言評論',
     'your_review'                    => '你嘅評論',
     'min_quantity_notice'            => '最小購買數量：:min 件',
+    'add_selected_to_cart'           => '添加選中商品',
+    'enter_customization'            => '請填寫您的定制要求...',
+    'dimensions'                     => '尺寸',
+    'length'                         => '長',
+    'width'                          => '寬',
+    'height'                         => '高',
+    'sku_list'                       => 'SKU 列表',
+    'minimum_notice'                 => '最小起訂量：:min 件',
 ];

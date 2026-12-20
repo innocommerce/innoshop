@@ -26,4 +26,12 @@ return [
     'unique_visitors'   => '獨立訪客 (UV)',
     'order_trends'      => '訂單趨勢',
     'vs_yesterday'      => '較昨日',
+    'revenue'           => '營收',
+    'orders'            => '訂單',
+    'orders_unit'       => '單',
+    'customers_unit'    => '人',
+    'visits'            => '訪問量',
+    'welcome'           => '歡迎回來',
+    'date_format'       => 'Y年n月j日',
+    'weekdays'          => ['日', '一', '二', '三', '四', '五', '六'],
 ];

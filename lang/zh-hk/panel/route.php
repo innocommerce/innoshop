@@ -303,4 +303,5 @@ return [
     'withdrawals_change_status'          => '更改提現狀態',
     'withdrawals_index'                  => '提現列表',
     'withdrawals_show'                   => '顯示提現',
+    'analytics_bot'                      => '爬蟲分析',
 ];

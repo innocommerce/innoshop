@@ -50,4 +50,6 @@ return [
     'unpaid'          => '待支付',
     'unshipped'       => '待發貨',
     'view'            => '查看',
+    'shipping'        => '運費',
+    'balance'         => '餘額抵扣',
 ];

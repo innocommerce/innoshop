@@ -46,4 +46,8 @@ return [
     'telephone'                       => '聯繫電話',
     'text_hint'                       => '提示',
     'orders'                          => '我的訂單',
+    'catalogs'                        => '目錄',
+    'currency'                        => '貨幣',
+    'language'                        => '語言',
+    'shop_now'                        => '立即購買',
 ];
