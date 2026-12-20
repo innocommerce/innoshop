@@ -63,4 +63,7 @@ return [
     'view'                    => 'Ich kontrolliere sie.',
     'view_more'               => 'Ich will mehr sehen.',
     'yes'                     => 'ist',
+    'error'                   => 'Vorgang fehlgeschlagen',
+    'installed_success'       => 'Installation erfolgreich',
+    'uninstalled_success'     => 'Deinstallation erfolgreich',
 ];

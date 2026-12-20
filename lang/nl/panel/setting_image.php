@@ -25,4 +25,8 @@ return [
     'image_resize_mode_width_cover_desc'  => 'Stretch to the target width, maintain the aspect ratio, and cut or fill the height to fit',
     'image_settings'                      => 'Picture Settings',
     'image_settings_desc'                 => 'Configure the image zoom mode and other image-related Settings',
+    'upload_max_file_size'                => 'Maximale uploadgrootte',
+    'upload_max_file_size_desc'           => 'Maximale bestandsgrootte voor gewone gebruikers (in KB), standaard 2048 (2MB). Let op: de werkelijke upload is ook beperkt door de PHP-configuratie (upload_max_filesize: :upload_max_filesize, post_max_size: :post_max_size)',
+    'upload_rename_to_md5'                => 'Bij upload automatisch hernoemen naar hash',
+    'upload_rename_to_md5_desc'           => 'Indien ingeschakeld, krijgen bestanden geüpload via de mediabibliotheek of editor automatisch een SHA-256-hash als bestandsnaam (bijv. 8e2c4f1d...jpg). Dit voorkomt problemen met Chinese bestandsnamen en overschrijven bij gelijke namen.',
 ];

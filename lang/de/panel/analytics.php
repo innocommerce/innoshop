@@ -49,4 +49,7 @@ return [
     'total_trends'          => 'Gesamtbestellungen',
     'unpaid_orders'         => 'Keine bestellung,',
     'vs_last_period'        => 'Vergleich, jahrgang \'05.',
+    'reaggregate'           => 'Neu aggregieren',
+    'reaggregate_success'   => 'Neuaggregation abgeschlossen',
+    'reaggregate_queued'    => 'Aggregationsauftrag wurde eingereiht; die Daten stehen in Kürze automatisch bereit',
 ];

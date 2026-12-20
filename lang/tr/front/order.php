@@ -50,4 +50,6 @@ return [
     'unpaid'          => 'Ödenmedi',
     'unshipped'       => 'Gönderilmedi',
     'view'            => 'Görünüm',
+    'shipping'        => 'Kargo',
+    'balance'         => 'Bakiye kullanımı',
 ];

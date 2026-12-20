@@ -46,4 +46,8 @@ return [
     'telephone'                       => 'Telepon',
     'text_hint'                       => 'Sūchnā',
     'orders'                          => 'Pesanan Saya',
+    'catalogs'                        => 'Katalog',
+    'currency'                        => 'Mata uang',
+    'language'                        => 'Bahasa',
+    'shop_now'                        => 'Beli sekarang',
 ];

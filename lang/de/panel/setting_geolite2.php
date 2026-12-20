@@ -25,4 +25,7 @@ return [
     'geolite2_setting'           => 'Geote2 an geostigmata',
     'geolite2_setting_desc'      => 'Geote2 - datenbank für die systematische erkennung der geodaten der nutzer',
     'refresh_info'               => 'Aktualisieren aktualisieren',
+    'download_empty'             => 'Der heruntergeladene Inhalt ist leer, bitte später erneut versuchen',
+    'verify_failed'              => 'Prüfung der Datenbankdatei fehlgeschlagen: :error',
+    'download_success'           => 'Installation erfolgreich! In den Besuchsprotokollen werden nun Land/Stadt der Besucher angezeigt',
 ];

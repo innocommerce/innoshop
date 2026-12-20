@@ -50,4 +50,6 @@ return [
     'unshipped'       => 'Nog niet verzonden',
     'view'            => 'Bekijk',
     'bundle_includes' => 'Bundel bevat',
+    'shipping'        => 'Verzendkosten',
+    'balance'         => 'Saldo in mindering',
 ];

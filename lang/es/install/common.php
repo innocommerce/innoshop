@@ -56,4 +56,6 @@ return [
     'table_prefix'           => 'Prefijo de tabla',
     'visit_backend'          => 'Visitar panel',
     'visit_frontend'         => 'Visitar tienda',
+    'demo_data'              => 'Importar datos de demostración',
+    'demo_data_hint'         => 'Importa contenido de ejemplo como categorías, productos, marcas, artículos y etiquetas para probar la tienda de inmediato. Desmarca esta opción para una instalación vacía.',
 ];

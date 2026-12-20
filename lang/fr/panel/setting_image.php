@@ -25,4 +25,8 @@ return [
     'image_resize_mode_width_cover_desc'  => 'Étirer à la largeur cible, maintenir le rapport d’aspect, couper la hauteur ou remplir pour s’adapter',
     'image_settings'                      => 'Montage en images',
     'image_settings_desc'                 => 'Configurez le mode zoom de l’image et d’autres paramètres liés à l’image',
+    'upload_max_file_size'                => 'Limite de taille des fichiers téléversés',
+    'upload_max_file_size_desc'           => 'Taille maximale de fichier téléversé par un utilisateur (en Ko), par défaut 2048 (2 Mo). Remarque : le téléversement réel dépend aussi de la configuration PHP (upload_max_filesize: :upload_max_filesize, post_max_size: :post_max_size)',
+    'upload_rename_to_md5'                => 'Renommer automatiquement en hash lors du téléversement',
+    'upload_rename_to_md5_desc'           => 'Une fois activé, les fichiers téléversés via la médiathèque ou l\\\'éditeur utilisent automatiquement un hash SHA-256 comme nom de fichier (ex. 8e2c4f1d...jpg), évitant les caractères corrompus dans les noms chinois et l\\\'écrasement par homonymie.',
 ];

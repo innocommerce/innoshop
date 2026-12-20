@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => 'Bağımsız Ziyaretçi (UV)',
     'order_trends'      => 'Sipariş Trendleri',
     'vs_yesterday'      => 'Dünle karşılaştırıldığında',
+    'revenue'           => 'Gelir',
+    'orders'            => 'Siparişler',
+    'orders_unit'       => 'sipariş',
+    'customers_unit'    => 'kişi',
+    'visits'            => 'Ziyaretler',
+    'welcome'           => 'Tekrar hoş geldiniz',
+    'date_format'       => 'd F Y',
 ];

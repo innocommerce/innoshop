@@ -62,4 +62,12 @@ return [
     'visit_order_to_review'          => 'يرجى زيارة المركز الشخصي لترك مراجعة',
     'your_review'                    => 'مراجعتك',
     'min_quantity_notice'            => 'الحد الأدنى للطلب: :min وحدة',
+    'add_selected_to_cart'           => 'إضافة المنتجات المحددة',
+    'enter_customization'            => 'يرجى إدخال متطلبات التخصيص...',
+    'dimensions'                     => 'الأبعاد',
+    'length'                         => 'الطول',
+    'width'                          => 'العرض',
+    'height'                         => 'الارتفاع',
+    'sku_list'                       => 'قائمة SKU',
+    'minimum_notice'                 => 'الحد الأدنى للطلب: :min قطعة',
 ];

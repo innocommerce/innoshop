@@ -46,4 +46,8 @@ return [
     'telephone'                       => 'Telefonnummer',
     'text_hint'                       => 'Hinweis',
     'orders'                          => 'Meine Bestellungen',
+    'catalogs'                        => 'Kategorien',
+    'currency'                        => 'Währung',
+    'language'                        => 'Sprache',
+    'shop_now'                        => 'Jetzt kaufen',
 ];

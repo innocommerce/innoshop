@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => '個別訪問者(UV)です',
     'order_trends'      => '注文トレンド',
     'vs_yesterday'      => '昨日よりです',
+    'revenue'           => '売上',
+    'orders'            => '注文',
+    'orders_unit'       => '件',
+    'customers_unit'    => '人',
+    'visits'            => 'アクセス数',
+    'welcome'           => 'おかえりなさい',
+    'date_format'       => 'Y年n月j日',
 ];

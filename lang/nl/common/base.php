@@ -63,4 +63,7 @@ return [
     'view'                    => 'View',
     'view_more'               => 'View more',
     'yes'                     => 'is',
+    'error'                   => 'Bewerking mislukt',
+    'installed_success'       => 'Installatie geslaagd',
+    'uninstalled_success'     => 'Deinstallatie geslaagd',
 ];

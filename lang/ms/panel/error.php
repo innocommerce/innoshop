@@ -12,4 +12,6 @@ return [
     '403_description' => 'Maaf, anda tidak mempunyai kebenaran untuk mengakses halaman ini, sila hubungi pentadbir anda untuk mengaktifkan kebenaran yang berkaitan.',
     '403_home'        => 'Kembali ke halaman atas',
     '403_title'       => 'Tiada akses',
+    '404_title'       => 'Halaman tidak dijumpai',
+    '404_description' => 'Halaman yang anda lawati tidak wujud atau telah dialih keluar.',
 ];

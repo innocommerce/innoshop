@@ -25,4 +25,8 @@ return [
     'image_resize_mode_width_cover_desc'  => 'Hedef genişliğe doğru uzatın, en-boy oranını koruyun, kırpma veya yastığı uyacak şekilde boylaştırın',
     'image_settings'                      => 'Görüntü ayarları',
     'image_settings_desc'                 => 'Görüntü yakınlaştırma modunu ve diğer resimle ilgili ayarları yapılandırın',
+    'upload_max_file_size'                => 'Yükleme dosya boyutu sınırı',
+    'upload_max_file_size_desc'           => 'Normal kullanıcıların yükleyebileceği maksimum dosya boyutu (birim: KB), varsayılan 2048 (2MB). Not: Gerçek yükleme PHP yapılandırmasıyla da sınırlıdır (upload_max_filesize: :upload_max_filesize, post_max_size: :post_max_size)',
+    'upload_rename_to_md5'                => 'Yüklemede otomatik olarak hash ile yeniden adlandır',
+    'upload_rename_to_md5_desc'           => 'Etkinleştirildiğinde medya kütüphanesi veya düzenleyici aracılığıyla yüklenen dosyalar dosya adı olarak otomatik olarak SHA-256 hash\\\'i kullanır (ör. 8e2c4f1d...jpg); Çince dosya adı bozulması ve aynı adla üzerine yazma gibi sorunları önler.',
 ];

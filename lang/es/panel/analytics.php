@@ -49,4 +49,7 @@ return [
     'total_trends'          => 'Total de pedidos',
     'unpaid_orders'         => 'Orden no pagada',
     'vs_last_period'        => 'Comparación del período anterior',
+    'reaggregate'           => 'Reagregar',
+    'reaggregate_success'   => 'Reagregación completada',
+    'reaggregate_queued'    => 'Tarea de agregación enviada; los datos estarán listos automáticamente en breve',
 ];

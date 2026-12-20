@@ -50,4 +50,6 @@ return [
     'unpaid'          => 'Chưa thanh toán',
     'unshipped'       => 'Chưa giao hàng',
     'view'            => 'Xem',
+    'shipping'        => 'Phí vận chuyển',
+    'balance'         => 'Khấu trừ số dư',
 ];

@@ -8,7 +8,9 @@
  */
 
 return [
-    'parent'       => 'Parent',
-    'root_catalog' => 'ចំណាត់ថ្នាក់ឫស',
-    'title'        => 'Title',
+    'parent'            => 'Parent',
+    'root_catalog'      => 'ចំណាត់ថ្នាក់ឫស',
+    'title'             => 'Title',
+    'image'             => 'រូបភាពប្រភេទ',
+    'image_description' => 'រូបភាពសំខាន់របស់ប្រភេទ ដែលប្រើសម្រាប់បង្ហាញរូបភាពតំណាងប្រភេទ',
 ];

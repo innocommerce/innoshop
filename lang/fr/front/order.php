@@ -50,4 +50,6 @@ return [
     'unpaid'          => 'Non payé',
     'unshipped'       => 'Non expédié',
     'view'            => 'Voir',
+    'shipping'        => 'Frais de livraison',
+    'balance'         => 'Utilisation du solde',
 ];

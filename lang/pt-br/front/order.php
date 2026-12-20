@@ -50,4 +50,6 @@ return [
     'unpaid'          => 'Aguardando pagamento',
     'unshipped'       => 'Aguardando envio',
     'view'            => 'Visualizar',
+    'shipping'        => 'Frete',
+    'balance'         => 'Desconto do saldo',
 ];

@@ -25,4 +25,7 @@ return [
     'geolite2_setting'           => 'Tetapan GeoLite2',
     'geolite2_setting_desc'      => 'Konfigurasikan pangkalan data GeoLite2 untuk mengesan geolokasi pengguna secara automatik',
     'refresh_info'               => 'Muat semula maklumat',
+    'download_empty'             => 'Kandungan muat turun kosong. Sila cuba lagi kemudian.',
+    'verify_failed'              => 'Pengesahan fail pangkalan data gagal: :error',
+    'download_success'           => 'Pemasangan berjaya! Rekod lawatan akan mula memaparkan negara/bandar pelawat',
 ];

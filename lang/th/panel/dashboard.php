@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => 'ผู้เข้าชมอิสระ ( uv )',
     'order_trends'      => 'แนวโน้มคำสั่งซื้อ',
     'vs_yesterday'      => 'เมื่อวานนี้',
+    'revenue'           => 'รายได้',
+    'orders'            => 'คำสั่งซื้อ',
+    'orders_unit'       => 'รายการ',
+    'customers_unit'    => 'คน',
+    'visits'            => 'การเข้าชม',
+    'welcome'           => 'ยินดีต้อนรับกลับ',
+    'date_format'       => 'j/n/Y',
 ];

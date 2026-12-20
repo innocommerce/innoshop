@@ -63,4 +63,7 @@ return [
     'view'                    => 'عرض',
     'view_more'               => 'انظر المزيد',
     'yes'                     => 'هو',
+    'error'                   => 'فشل العملية',
+    'installed_success'       => 'تم التثبيت بنجاح',
+    'uninstalled_success'     => 'تم إلغاء التثبيت بنجاح',
 ];

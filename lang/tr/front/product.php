@@ -62,4 +62,12 @@ return [
     'visit_order_to_review'          => 'Yorum Yapmak İçin Siparişinizi Ziyaret Edin',
     'your_review'                    => 'Yorumunuz',
     'min_quantity_notice'            => 'Minimum sipariş miktarı: :min adet',
+    'add_selected_to_cart'           => 'Seçilenleri sepete ekle',
+    'enter_customization'            => 'Lütfen özelleştirme taleplerinizi girin...',
+    'dimensions'                     => 'Boyutlar',
+    'length'                         => 'Uzunluk',
+    'width'                          => 'Genişlik',
+    'height'                         => 'Yükseklik',
+    'sku_list'                       => 'SKU listesi',
+    'minimum_notice'                 => 'Minimum sipariş: :min adet',
 ];

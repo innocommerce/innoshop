@@ -56,4 +56,6 @@ return [
     'table_prefix'           => 'Préfixe des tables',
     'visit_backend'          => 'Accéder à l\'interface d\'administration',
     'visit_frontend'         => 'Accéder à l\'interface frontale',
+    'demo_data'              => 'Importer les données de démonstration',
+    'demo_data_hint'         => 'Importe des contenus d\\\'exemple (catégories, produits, marques, articles et étiquettes) pour découvrir immédiatement le site. Décochez pour une installation vierge.',
 ];

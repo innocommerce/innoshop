@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => 'Visitantes únicos (UV)',
     'order_trends'      => 'Tendências de Encomendas',
     'vs_yesterday'      => 'Mais do que ontem',
+    'revenue'           => 'Receita',
+    'orders'            => 'Encomendas',
+    'orders_unit'       => 'encomendas',
+    'customers_unit'    => 'pessoas',
+    'visits'            => 'Visitas',
+    'welcome'           => 'Bem-vindo de volta',
+    'date_format'       => 'd/m/Y',
 ];

@@ -46,4 +46,8 @@ return [
     'telephone'                       => 'Số điện thoại',
     'text_hint'                       => 'Gợi ý',
     'orders'                          => 'Đơn Hàng Của Tôi',
+    'catalogs'                        => 'Danh mục',
+    'currency'                        => 'Tiền tệ',
+    'language'                        => 'Ngôn ngữ',
+    'shop_now'                        => 'Mua ngay',
 ];

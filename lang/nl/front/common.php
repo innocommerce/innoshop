@@ -46,4 +46,8 @@ return [
     'telephone'                       => 'Telefoonnummer',
     'text_hint'                       => 'Hint',
     'orders'                          => 'Mijn Bestellingen',
+    'catalogs'                        => 'Categorieën',
+    'currency'                        => 'Valuta',
+    'language'                        => 'Taal',
+    'shop_now'                        => 'Nu kopen',
 ];

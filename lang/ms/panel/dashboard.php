@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => 'Pelawat Bebas (UV)',
     'order_trends'      => 'Trend Pesanan',
     'vs_yesterday'      => 'Berbanding semalam',
+    'revenue'           => 'Hasil',
+    'orders'            => 'Pesanan',
+    'orders_unit'       => 'pesanan',
+    'customers_unit'    => 'orang',
+    'visits'            => 'Lawatan',
+    'welcome'           => 'Selamat kembali',
+    'date_format'       => 'j M Y',
 ];

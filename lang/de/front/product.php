@@ -62,4 +62,12 @@ return [
     'visit_order_to_review'          => 'Gehe zu Mein Konto und hinterlasse eine Bewertung',
     'your_review'                    => 'Ihre Bewertung',
     'min_quantity_notice'            => 'Mindestbestellmenge: :min Stück',
+    'add_selected_to_cart'           => 'Ausgewählte Artikel in den Warenkorb',
+    'enter_customization'            => 'Bitte geben Sie Ihre Anpassungswünsche an...',
+    'dimensions'                     => 'Abmessungen',
+    'length'                         => 'Länge',
+    'width'                          => 'Breite',
+    'height'                         => 'Höhe',
+    'sku_list'                       => 'SKU-Liste',
+    'minimum_notice'                 => 'Mindestbestellmenge: :min Stück',
 ];

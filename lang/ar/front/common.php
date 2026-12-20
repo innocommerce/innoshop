@@ -47,4 +47,8 @@ return [
     'telephone'                       => 'رقم الهاتف',
     'text_hint'                       => 'تلميح نصي',
     'orders'                          => 'طلباتي',
+    'catalogs'                        => 'الكتالوجات',
+    'currency'                        => 'العملة',
+    'language'                        => 'اللغة',
+    'shop_now'                        => 'اشترِ الآن',
 ];

@@ -56,4 +56,6 @@ return [
     'table_prefix'           => 'Table Prefix',
     'visit_backend'          => 'Visit Panel',
     'visit_frontend'         => 'Visit Shop',
+    'demo_data'              => 'នាំចូលទិន្នន័យសាកល្បង',
+    'demo_data_hint'         => 'នាំចូលខ្លឹមសារគំរូដូចជា ប្រភេទ ទំនិញ ម៉ាក អត្ថបទ និងស្លាក ដើម្បីអាចសាកល្បងមុខងារទំព័រមុខបានភ្លាមៗ។ ប្រសិនបើចង់ដំឡើងទទេ សូមដោះធីក។',
 ];

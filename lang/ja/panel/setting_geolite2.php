@@ -25,4 +25,7 @@ return [
     'geolite2_setting'           => 'GeoLite2設定です',
     'geolite2_setting_desc'      => 'GeoLite2データベースを構成してユーザーの地理的位置を自動的に検出します',
     'refresh_info'               => '情報を更新します',
+    'download_empty'             => 'ダウンロード内容が空です。しばらくしてから再試行してください',
+    'verify_failed'              => 'ライブラリファイルの検証に失敗しました：:error',
+    'download_success'           => 'インストール成功！アクセス記録に訪問者の国/都市が表示されるようになります',
 ];

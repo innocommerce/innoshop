@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => 'ភ្ញៀវឯករាជ្យ (UV)',
     'order_trends'      => 'និន្នាការបញ្ជាទិញ',
     'vs_yesterday'      => 'បើប្រៀបធៀបទៅនឹងកាលពីម្សិលមិញ',
+    'revenue'           => 'ចំណូល',
+    'orders'            => 'ការបញ្ជាទិញ',
+    'orders_unit'       => 'ការបញ្ជាទិញ',
+    'customers_unit'    => 'នាក់',
+    'visits'            => 'ចំនួនចូលទស្សនា',
+    'welcome'           => 'សូមស្វាគមន៍ការត្រឡប់មកវិញ',
+    'date_format'       => 'ថ្ងៃទី j ខែ n ឆ្នាំ Y',
 ];

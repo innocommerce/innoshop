@@ -8,7 +8,9 @@
  */
 
 return [
-    'parent'       => 'Kategori atas',
-    'root_catalog' => 'Klasifikasi akar',
-    'title'        => 'Tajuk',
+    'parent'            => 'Kategori atas',
+    'root_catalog'      => 'Klasifikasi akar',
+    'title'             => 'Tajuk',
+    'image'             => 'Imej kategori',
+    'image_description' => 'Imej utama kategori, digunakan untuk memaparkan imej wakil kategori',
 ];

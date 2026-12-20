@@ -46,4 +46,8 @@ return [
     'telephone'                       => 'Telefone',
     'text_hint'                       => 'Dica',
     'orders'                          => 'As Minhas Encomendas',
+    'catalogs'                        => 'Catálogos',
+    'currency'                        => 'Moeda',
+    'language'                        => 'Idioma',
+    'shop_now'                        => 'Comprar agora',
 ];

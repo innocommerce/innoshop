@@ -50,4 +50,6 @@ return [
     'unpaid'          => 'Belum Dibayar',
     'unshipped'       => 'Belum Dikirim',
     'view'            => 'Lihat',
+    'shipping'        => 'Ongkos kirim',
+    'balance'         => 'Potongan saldo',
 ];

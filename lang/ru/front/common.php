@@ -46,4 +46,8 @@ return [
     'telephone'                       => 'телефон',
     'text_hint'                       => 'подсказка',
     'orders'                          => 'Мои Заказы',
+    'catalogs'                        => 'Каталоги',
+    'currency'                        => 'Валюта',
+    'language'                        => 'Язык',
+    'shop_now'                        => 'Купить сейчас',
 ];

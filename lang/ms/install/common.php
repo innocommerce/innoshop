@@ -56,4 +56,6 @@ return [
     'table_prefix'           => 'Awalan Jadual',
     'visit_backend'          => 'Lawati Back-end',
     'visit_frontend'         => 'Lawati Front-end',
+    'demo_data'              => 'Import data demo',
+    'demo_data_hint'         => 'Import kandungan contoh seperti kategori, produk, jenama, artikel dan tag untuk mencuba paparan bahagian hadapan dengan segera. Nyahpilih jika mahu pemasangan kosong.',
 ];

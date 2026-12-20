@@ -25,4 +25,8 @@ return [
     'image_resize_mode_width_cover_desc'  => 'Regangkan ke lebar tujuan, tetap tinggi, potong atau mengisi untuk mencocokkan',
     'image_settings'                      => 'Pengaturan gambar',
     'image_settings_desc'                 => 'Atur pengaturan skala gambar dan gambar lainnya',
+    'upload_max_file_size'                => 'Batas ukuran file unggahan',
+    'upload_max_file_size_desc'           => 'Ukuran maksimum file yang dapat diunggah pengguna biasa (dalam KB), default 2048 (2MB). Catatan: unggahan aktual juga dibatasi oleh konfigurasi PHP (upload_max_filesize: :upload_max_filesize, post_max_size: :post_max_size)',
+    'upload_rename_to_md5'                => 'Ganti nama otomatis menjadi hash saat mengunggah',
+    'upload_rename_to_md5_desc'           => 'Jika diaktifkan, file yang diunggah melalui pustaka media atau editor akan otomatis menggunakan hash SHA-256 sebagai nama file (misalnya 8e2c4f1d...jpg), menghindari masalah nama file non-ASCII yang rusak atau tertimpa karena nama sama.',
 ];

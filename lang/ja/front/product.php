@@ -62,4 +62,12 @@ return [
     'visit_order_to_review'          => '個人センターに移動してレビューを投稿してください',
     'your_review'                    => 'あなたのレビュー',
     'min_quantity_notice'            => '最小注文数: :min 個',
+    'add_selected_to_cart'           => '選択した商品を追加',
+    'enter_customization'            => 'カスタマイズのご要望をご入力ください...',
+    'dimensions'                     => 'サイズ',
+    'length'                         => '長さ',
+    'width'                          => '幅',
+    'height'                         => '高さ',
+    'sku_list'                       => 'SKU一覧',
+    'minimum_notice'                 => '最小注文数量：:min 点',
 ];

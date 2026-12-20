@@ -49,4 +49,7 @@ return [
     'total_trends'          => '注文合計',
     'unpaid_orders'         => '未払い註文です',
     'vs_last_period'        => '前回と比較します。',
+    'reaggregate'           => '再集計',
+    'reaggregate_success'   => '再集計が完了しました',
+    'reaggregate_queued'    => '集計ジョブを送信しました。データはまもなく自動的に準備されます',
 ];

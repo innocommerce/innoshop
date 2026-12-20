@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => 'Visiteurs uniques (UV)',
     'order_trends'      => '订单趋势',
     'vs_yesterday'      => 'Plus qu’hier',
+    'revenue'           => 'Chiffre d\\\'affaires',
+    'orders'            => 'Commandes',
+    'orders_unit'       => 'commandes',
+    'customers_unit'    => 'personnes',
+    'visits'            => 'Visites',
+    'welcome'           => 'Bon retour',
+    'date_format'       => 'd/m/Y',
 ];

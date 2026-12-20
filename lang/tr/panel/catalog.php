@@ -8,7 +8,9 @@
  */
 
 return [
-    'parent'       => 'Ebeveyn',
-    'root_catalog' => 'Kök sınıflandırması',
-    'title'        => 'Başlık',
+    'parent'            => 'Ebeveyn',
+    'root_catalog'      => 'Kök sınıflandırması',
+    'title'             => 'Başlık',
+    'image'             => 'Kategori görseli',
+    'image_description' => 'Kategorinin temsili ana görseli',
 ];

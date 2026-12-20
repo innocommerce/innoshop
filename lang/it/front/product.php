@@ -62,4 +62,12 @@ return [
     'visit_order_to_review'          => 'Visita il centro account per lasciare una recensione',
     'your_review'                    => 'La tua recensione',
     'min_quantity_notice'            => 'Quantità minima d\'ordine: :min unità',
+    'add_selected_to_cart'           => 'Aggiungi prodotti selezionati',
+    'enter_customization'            => 'Inserisci le tue richieste di personalizzazione...',
+    'dimensions'                     => 'Dimensioni',
+    'length'                         => 'Lunghezza',
+    'width'                          => 'Larghezza',
+    'height'                         => 'Altezza',
+    'sku_list'                       => 'Elenco SKU',
+    'minimum_notice'                 => 'Quantità minima d\\\'ordine: :min articoli',
 ];

@@ -25,4 +25,8 @@ return [
     'image_resize_mode_width_cover_desc'  => 'Richtig breit auf das ziel verteilen, es so breit und hoch halten, dass es ausgeschnitten Oder gefüllt ist',
     'image_settings'                      => 'Die einstellungen für das bild',
     'image_settings_desc'                 => 'Einstellungen zur bildvergrößerung und anderer einstellungen für bilder',
+    'upload_max_file_size'                => 'Maximale Upload-Dateigröße',
+    'upload_max_file_size_desc'           => 'Maximale Dateigröße für Uploads normaler Benutzer (in KB), Standard 2048 (2 MB). Hinweis: Der tatsächliche Upload ist zusätzlich durch die PHP-Konfiguration begrenzt (upload_max_filesize: :upload_max_filesize, post_max_size: :post_max_size)',
+    'upload_rename_to_md5'                => 'Beim Hochladen automatisch in Hash umbenennen',
+    'upload_rename_to_md5_desc'           => 'Wenn aktiviert, erhalten über Medienbibliothek oder Editor hochgeladene Dateien automatisch einen SHA-256-Hash als Dateinamen (z. B. 8e2c4f1d...jpg). Dies vermeidet Probleme wie fehlerhafte chinesische Dateinamen oder Überschreiben bei gleichen Namen.',
 ];

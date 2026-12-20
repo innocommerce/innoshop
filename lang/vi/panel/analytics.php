@@ -49,4 +49,7 @@ return [
     'total_trends'          => 'Tổng số đơn hàng',
     'unpaid_orders'         => 'Không thanh toán đơn đặt hàng',
     'vs_last_period'        => 'So với trước',
+    'reaggregate'           => 'Tổng hợp lại',
+    'reaggregate_success'   => 'Tổng hợp lại hoàn tất',
+    'reaggregate_queued'    => 'Tác vụ tổng hợp đã được gửi, dữ liệu sẽ tự động sẵn sàng sau ít phút',
 ];

@@ -63,4 +63,7 @@ return [
     'view'                    => 'voir',
     'view_more'               => 'Voir plus de',
     'yes'                     => 'est',
+    'error'                   => 'Échec de l\\\'opération',
+    'installed_success'       => 'Installation réussie',
+    'uninstalled_success'     => 'Désinstallation réussie',
 ];

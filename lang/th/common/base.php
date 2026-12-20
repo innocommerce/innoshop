@@ -63,4 +63,7 @@ return [
     'view'                    => 'แสดง',
     'view_more'               => 'ดูเพิ่มเติม',
     'yes'                     => 'ใช่.',
+    'error'                   => 'การดำเนินการล้มเหลว',
+    'installed_success'       => 'ติดตั้งสำเร็จ',
+    'uninstalled_success'     => 'ถอนการติดตั้งสำเร็จ',
 ];

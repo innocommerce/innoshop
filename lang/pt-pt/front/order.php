@@ -50,4 +50,6 @@ return [
     'unpaid'          => 'Pendente de Pagamento',
     'unshipped'       => 'Pendente de Envio',
     'view'            => 'Ver',
+    'shipping'        => 'Portes de envio',
+    'balance'         => 'Dedução do saldo',
 ];

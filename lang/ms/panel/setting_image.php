@@ -25,4 +25,8 @@ return [
     'image_resize_mode_width_cover_desc'  => 'Regangkan kepada lebar sasaran, kekalkan nisbah aspek, tanaman ketinggian atau pelapik agar sesuai',
     'image_settings'                      => 'Tetapan imej',
     'image_settings_desc'                 => 'Konfigurasikan mod zum imej dan tetapan berkaitan gambar lain',
+    'upload_max_file_size'                => 'Had saiz fail muat naik',
+    'upload_max_file_size_desc'           => 'Saiz maksimum fail yang boleh dimuat naik oleh pengguna biasa (unit: KB), lalai 2048 (2MB). Nota: muat naik sebenar juga tertakluk kepada konfigurasi PHP (upload_max_filesize: :upload_max_filesize, post_max_size: :post_max_size)',
+    'upload_rename_to_md5'                => 'Namakan semula secara automatik kepada hash semasa muat naik',
+    'upload_rename_to_md5_desc'           => 'Apabila dihidupkan, fail yang dimuat naik melalui pustaka media atau editor akan menggunakan hash SHA-256 sebagai nama fail secara automatik (contohnya 8e2c4f1d...jpg), untuk mengelakkan isu seperti nama fail Cina yang rosak dan pertindihan nama.',
 ];

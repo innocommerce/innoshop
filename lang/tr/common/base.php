@@ -63,4 +63,7 @@ return [
     'view'                    => 'Görünüm',
     'view_more'               => 'Daha fazlasını okuyun',
     'yes'                     => '是',
+    'error'                   => 'İşlem başarısız',
+    'installed_success'       => 'Kurulum başarılı',
+    'uninstalled_success'     => 'Kaldırma başarılı',
 ];

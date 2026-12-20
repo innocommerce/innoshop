@@ -62,4 +62,12 @@ return [
     'visit_order_to_review'          => 'Vui lòng đến trung tâm cá nhân để để lại bình luận',
     'your_review'                    => 'Đánh giá của bạn',
     'min_quantity_notice'            => 'Số lượng mua tối thiểu: :min đơn vị',
+    'add_selected_to_cart'           => 'Thêm sản phẩm đã chọn',
+    'enter_customization'            => 'Vui lòng nhập yêu cầu tùy chỉnh của bạn...',
+    'dimensions'                     => 'Kích thước',
+    'length'                         => 'Dài',
+    'width'                          => 'Rộng',
+    'height'                         => 'Cao',
+    'sku_list'                       => 'Danh sách SKU',
+    'minimum_notice'                 => 'Số lượng đặt hàng tối thiểu: :min sản phẩm',
 ];

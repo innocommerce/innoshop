@@ -46,4 +46,8 @@ return [
     'telephone'                       => 'Telefon',
     'text_hint'                       => 'İpucu',
     'orders'                          => 'Siparişlerim',
+    'catalogs'                        => 'Kataloglar',
+    'currency'                        => 'Para birimi',
+    'language'                        => 'Dil',
+    'shop_now'                        => 'Şimdi satın al',
 ];

@@ -8,7 +8,9 @@
  */
 
 return [
-    'parent'       => 'Categoria Superior',
-    'root_catalog' => 'Classificação das raízes',
-    'title'        => 'Título',
+    'parent'            => 'Categoria Superior',
+    'root_catalog'      => 'Classificação das raízes',
+    'title'             => 'Título',
+    'image'             => 'Imagem da categoria',
+    'image_description' => 'Imagem principal da categoria, usada para representar a categoria',
 ];

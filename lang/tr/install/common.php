@@ -56,4 +56,6 @@ return [
     'table_prefix'           => 'Tablo Öneki',
     'visit_backend'          => 'Paneli Ziyaret Et',
     'visit_frontend'         => 'Mağazayı Ziyaret Et',
+    'demo_data'              => 'Demo verilerini içe aktar',
+    'demo_data_hint'         => 'Hemen ön yüzü deneyimlemek için kategori, ürün, marka, makale ve etiket gibi örnek içerikleri içe aktarın. Boş bir kurulum için onayı kaldırın.',
 ];

@@ -25,4 +25,7 @@ return [
     'geolite2_setting'           => 'Configuration de GeoLite2',
     'geolite2_setting_desc'      => 'Configuration de la base de données GeoLite2 pour détecter automatiquement la géolocalisation des utilisateurs',
     'refresh_info'               => 'Rafraîchir les informations',
+    'download_empty'             => 'Contenu téléchargé vide, veuillez réessayer plus tard',
+    'verify_failed'              => 'Échec de la vérification du fichier : :error',
+    'download_success'           => 'Installation réussie ! Les enregistrements de visites afficheront le pays/la ville des visiteurs',
 ];

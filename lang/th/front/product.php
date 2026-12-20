@@ -62,4 +62,12 @@ return [
     'visit_order_to_review'          => 'กรุณาไปที่ส่วนตัวของฉันเพื่อแสดงความคิดเห็น',
     'your_review'                    => 'รีวิวของคุณ',
     'min_quantity_notice'            => 'จำนวนการซื้อขั้นต่ำ: :min หน่วย',
+    'add_selected_to_cart'           => 'เพิ่มสินค้าที่เลือก',
+    'enter_customization'            => 'กรุณากรอกความต้องการสั่งทำ...',
+    'dimensions'                     => 'ขนาด',
+    'length'                         => 'ยาว',
+    'width'                          => 'กว้าง',
+    'height'                         => 'สูง',
+    'sku_list'                       => 'รายการ SKU',
+    'minimum_notice'                 => 'จำนวนสั่งซื้อขั้นต่ำ: :min ชิ้น',
 ];

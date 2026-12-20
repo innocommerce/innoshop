@@ -62,4 +62,12 @@ return [
     'visit_order_to_review'          => 'Bezoek je account om een recensie te plaatsen',
     'your_review'                    => 'Jouw recensie',
     'min_quantity_notice'            => 'Minimum bestelhoeveelheid: :min eenheden',
+    'add_selected_to_cart'           => 'Geselecteerde producten toevoegen',
+    'enter_customization'            => 'Vul uw maatwerkverzoek in...',
+    'dimensions'                     => 'Afmetingen',
+    'length'                         => 'Lengte',
+    'width'                          => 'Breedte',
+    'height'                         => 'Hoogte',
+    'sku_list'                       => 'SKU-lijst',
+    'minimum_notice'                 => 'Minimale bestelhoeveelheid: :min stuks',
 ];

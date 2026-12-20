@@ -12,4 +12,6 @@ return [
     '403_description' => 'Sorry, u heeft geen toegang tot deze pagina. Neem contact op met de beheerder om de juiste machtigingen in te stellen.',
     '403_back'        => 'Terug naar vorige pagina',
     '403_home'        => 'Terug naar homepagina',
+    '404_title'       => 'Pagina niet gevonden',
+    '404_description' => 'De pagina die u zoekt bestaat niet of is verwijderd.',
 ];
