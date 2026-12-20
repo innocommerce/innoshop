@@ -63,4 +63,7 @@ return [
     'view'                    => 'មើល',
     'view_more'               => 'អានបន្ថែម',
     'yes'                     => 'គឺ',
+    'error'                   => 'ប្រតិបត្តិការបរាជ័យ',
+    'installed_success'       => 'ដំឡើងបានជោគជ័យ',
+    'uninstalled_success'     => 'លុបចេញបានជោគជ័យ',
 ];

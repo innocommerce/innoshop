@@ -62,4 +62,12 @@ return [
     'visit_order_to_review'          => 'Silakan kunjungi pusat pribadi untuk meninggalkan ulasan',
     'your_review'                    => 'Ulasan Anda',
     'min_quantity_notice'            => 'Jumlah pembelian minimum: :min unit',
+    'add_selected_to_cart'           => 'Tambahkan produk yang dipilih',
+    'enter_customization'            => 'Silakan isi permintaan kustomisasi Anda...',
+    'dimensions'                     => 'Dimensi',
+    'length'                         => 'Panjang',
+    'width'                          => 'Lebar',
+    'height'                         => 'Tinggi',
+    'sku_list'                       => 'Daftar SKU',
+    'minimum_notice'                 => 'Jumlah pesanan minimum: :min item',
 ];

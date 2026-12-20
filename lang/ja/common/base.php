@@ -63,4 +63,7 @@ return [
     'view'                    => '調べます',
     'view_more'               => 'もっと調べます',
     'yes'                     => 'そうです',
+    'error'                   => '操作に失敗しました',
+    'installed_success'       => 'インストール成功',
+    'uninstalled_success'     => 'アンインストール成功',
 ];

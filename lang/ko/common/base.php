@@ -63,4 +63,7 @@ return [
     'view'                    => '보기',
     'view_more'               => '더 보기',
     'yes'                     => '은',
+    'error'                   => '작업 실패',
+    'installed_success'       => '설치 성공',
+    'uninstalled_success'     => '제거 성공',
 ];

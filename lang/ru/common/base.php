@@ -63,4 +63,7 @@ return [
     'view'                    => 'провер',
     'view_more'               => 'Проверь еще.',
     'yes'                     => 'эт',
+    'error'                   => 'Ошибка операции',
+    'installed_success'       => 'Установка успешна',
+    'uninstalled_success'     => 'Удаление успешно',
 ];

@@ -12,4 +12,6 @@ return [
     '403_description' => 'Desculpe, você não tem permissão para acessar esta página. Entre em contato com o administrador para obter as permissões relevantes.',
     '403_back'        => 'Voltar à página anterior',
     '403_home'        => 'Voltar ao início',
+    '404_title'       => 'Página não encontrada',
+    '404_description' => 'A página que você acessou não existe ou foi removida.',
 ];

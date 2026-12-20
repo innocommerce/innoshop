@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => 'Visitatori indipendenti (UV)',
     'order_trends'      => 'Tendenze degli Ordini',
     'vs_yesterday'      => 'Più di ieri',
+    'revenue'           => 'Ricavi',
+    'orders'            => 'Ordini',
+    'orders_unit'       => 'ordini',
+    'customers_unit'    => 'pers.',
+    'visits'            => 'Visite',
+    'welcome'           => 'Bentornato',
+    'date_format'       => 'd/m/Y',
 ];

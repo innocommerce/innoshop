@@ -8,7 +8,8 @@
  */
 
 return [
-    'first' => 'Awal Abjad',
-    'logo'  => 'Logo',
-    'name'  => 'Nama Merek',
+    'first'   => 'Awal Abjad',
+    'logo'    => 'Logo',
+    'name'    => 'Nama Merek',
+    'content' => 'Deskripsi merek',
 ];

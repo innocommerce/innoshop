@@ -8,7 +8,9 @@
  */
 
 return [
-    'parent'       => 'Bovenliggende categorie',
-    'root_catalog' => 'Root classification',
-    'title'        => 'Titel',
+    'parent'            => 'Bovenliggende categorie',
+    'root_catalog'      => 'Root classification',
+    'title'             => 'Titel',
+    'image'             => 'Categorieafbeelding',
+    'image_description' => 'Hoofdafbeelding van de categorie, gebruikt als representatieve afbeelding',
 ];

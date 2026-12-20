@@ -56,4 +56,6 @@ return [
     'table_prefix'           => 'Awalan Tabel',
     'visit_backend'          => 'Kunjungi Backend',
     'visit_frontend'         => 'Kunjungi Frontend',
+    'demo_data'              => 'Impor data demo',
+    'demo_data_hint'         => 'Impor contoh konten seperti kategori, produk, merek, artikel, dan tag agar dapat langsung melihat tampilan frontend. Hapus centang untuk instalasi kosong.',
 ];

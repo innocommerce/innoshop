@@ -49,4 +49,7 @@ return [
     'total_trends'          => 'إجمالي الاتجاهات',
     'unpaid_orders'         => 'أوامر غير مدفوعة',
     'vs_last_period'        => 'مقارنة مع الفترة السابقة',
+    'reaggregate'           => 'إعادة التجميع',
+    'reaggregate_success'   => 'اكتملت إعادة التجميع',
+    'reaggregate_queued'    => 'تم إرسال مهمة التجميع، وستكون البيانات جاهزة تلقائيًا قريبًا',
 ];

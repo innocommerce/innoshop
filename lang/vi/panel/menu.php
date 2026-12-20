@@ -80,4 +80,7 @@ return [
     'plugin-market'          => 'Plugin Market',
     'plugins'                => 'Plugins',
     'theme-market'           => 'Theme Market',
+    'analytics_bot'          => 'Phân tích bot',
+    'system_tasks'           => 'Tác vụ hệ thống',
+    'announcements'          => 'Quản lý thông báo',
 ];

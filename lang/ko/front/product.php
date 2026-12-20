@@ -62,4 +62,12 @@ return [
     'visit_order_to_review'          => '개인 센터로 가서 리뷰를 남겨주세요',
     'your_review'                    => '내 리뷰',
     'min_quantity_notice'            => '최소 주문 수량: :min개',
+    'add_selected_to_cart'           => '선택한 상품 추가',
+    'enter_customization'            => '맞춤 요구 사항을 입력해 주세요...',
+    'dimensions'                     => '크기',
+    'length'                         => '길이',
+    'width'                          => '너비',
+    'height'                         => '높이',
+    'sku_list'                       => 'SKU 목록',
+    'minimum_notice'                 => '최소 주문 수량: :min개',
 ];

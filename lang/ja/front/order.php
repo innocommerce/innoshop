@@ -50,4 +50,6 @@ return [
     'unpaid'          => '未払い',
     'unshipped'       => '未発送',
     'view'            => '表示',
+    'shipping'        => '送料',
+    'balance'         => '残高充当',
 ];

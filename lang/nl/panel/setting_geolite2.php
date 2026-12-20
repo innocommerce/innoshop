@@ -25,4 +25,7 @@ return [
     'geolite2_setting'           => 'GeoLite2 Settings',
     'geolite2_setting_desc'      => 'Configure the GeoLite2 database to automatically detect the user\'s geographical location',
     'refresh_info'               => 'Refresh information',
+    'download_empty'             => 'Gedownloade inhoud is leeg. Probeer het later opnieuw',
+    'verify_failed'              => 'Verificatie van het databasebestand mislukt: :error',
+    'download_success'           => 'Installatie geslaagd! Bezoekrecords tonen nu het land/de stad van bezoekers',
 ];

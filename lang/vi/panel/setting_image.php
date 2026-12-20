@@ -25,4 +25,8 @@ return [
     'image_resize_mode_width_cover_desc'  => 'Kéo dài chiều rộng mục tiêu, duy trì tỉ lệ chiều rộng và chiều cao, cắt hoặc lấp vào để phù hợp',
     'image_settings'                      => 'Hình ảnh thiết lập',
     'image_settings_desc'                 => 'Cấu hình chế độ phóng đại ảnh và các thiết lập khác liên quan đến ảnh',
+    'upload_max_file_size'                => 'Giới hạn kích thước tệp tải lên',
+    'upload_max_file_size_desc'           => 'Kích thước tối đa khi người dùng thường tải tệp lên (đơn vị: KB), mặc định 2048 (2MB). Lưu ý: tải lên thực tế còn bị giới hạn bởi cấu hình PHP (upload_max_filesize: :upload_max_filesize, post_max_size: :post_max_size)',
+    'upload_rename_to_md5'                => 'Tự động đổi tên thành mã băm khi tải lên',
+    'upload_rename_to_md5_desc'           => 'Sau khi bật, tệp tải lên qua thư viện media hoặc trình soạn thảo sẽ tự động dùng mã băm SHA-256 làm tên tệp (như 8e2c4f1d...jpg), tránh lỗi ký tự tên tệp tiếng Trung và ghi đè trùng tên.',
 ];

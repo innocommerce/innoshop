@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => 'Khách truy cập độc lập (UV)',
     'order_trends'      => 'Xu hướng đơn hàng',
     'vs_yesterday'      => 'Ngày hôm qua',
+    'revenue'           => 'Doanh thu',
+    'orders'            => 'Đơn hàng',
+    'orders_unit'       => 'đơn',
+    'customers_unit'    => 'người',
+    'visits'            => 'Lượt truy cập',
+    'welcome'           => 'Chào mừng trở lại',
+    'date_format'       => 'j/n/Y',
 ];

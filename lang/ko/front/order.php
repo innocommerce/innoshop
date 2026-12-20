@@ -50,4 +50,6 @@ return [
     'unpaid'          => '미결제',
     'unshipped'       => '미발송',
     'view'            => '보기',
+    'shipping'        => '배송비',
+    'balance'         => '잔액 차감',
 ];

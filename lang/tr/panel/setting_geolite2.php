@@ -25,4 +25,7 @@ return [
     'geolite2_setting'           => 'GeoLite2 ayarları',
     'geolite2_setting_desc'      => 'GeoLite2 veritabanını kullanıcı coğrafi konumunu otomatik olarak tespit edecek şekilde yapılandırın',
     'refresh_info'               => 'Bilgiyi yenile',
+    'download_empty'             => 'İndirilen içerik boş, lütfen daha sonra tekrar deneyin',
+    'verify_failed'              => 'Veritabanı dosyası doğrulaması başarısız: :error',
+    'download_success'           => 'Kurulum başarılı! Ziyaret kayıtları artık ziyaretçi ülke/şehir bilgilerini göstermeye başlayacak',
 ];

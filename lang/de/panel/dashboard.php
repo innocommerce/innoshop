@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => 'Unabhängiges fernsehen (tv)',
     'order_trends'      => 'Bestelltrends',
     'vs_yesterday'      => 'Gestern kam es zum streit.',
+    'revenue'           => 'Umsatz',
+    'orders'            => 'Bestellungen',
+    'orders_unit'       => 'Bestellungen',
+    'customers_unit'    => 'Personen',
+    'visits'            => 'Besuche',
+    'welcome'           => 'Willkommen zurück',
+    'date_format'       => 'j.n.Y',
 ];

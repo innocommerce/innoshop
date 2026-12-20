@@ -56,4 +56,6 @@ return [
     'table_prefix'           => 'Prefixo da tabela',
     'visit_backend'          => 'Acessar painel',
     'visit_frontend'         => 'Acessar frontend',
+    'demo_data'              => 'Importar dados de demonstração',
+    'demo_data_hint'         => 'Importa conteúdo de exemplo, como categorias, produtos, marcas, artigos e tags, para que você possa testar a loja imediatamente. Desmarque esta opção para uma instalação limpa.',
 ];

@@ -50,4 +50,6 @@ return [
     'unshipped'       => 'Unshipped',
     'view'            => 'View',
     'bundle_includes' => 'Bundle Includes',
+    'shipping'        => 'ថ្លៃដឹកជញ្ជូន',
+    'balance'         => 'កាត់ទុកពីសមតុល្យ',
 ];

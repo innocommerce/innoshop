@@ -25,4 +25,8 @@ return [
     'image_resize_mode_width_cover_desc'  => 'Estique para a largura do alvo, mantenha a relação de aspecto, corte de altura ou preencha para adaptação',
     'image_settings'                      => 'Configurações para imagens',
     'image_settings_desc'                 => 'Configurar o modo de zoom de imagem e outras configurações relacionadas à imagem',
+    'upload_max_file_size'                => 'Limite de tamanho de ficheiro para carregamento',
+    'upload_max_file_size_desc'           => 'Tamanho máximo de ficheiro para carregamento por utilizadores normais (em KB), predefinido 2048 (2 MB). Nota: o carregamento real está também limitado pela configuração PHP (upload_max_filesize: :upload_max_filesize, post_max_size: :post_max_size)',
+    'upload_rename_to_md5'                => 'Renomear automaticamente para hash ao carregar',
+    'upload_rename_to_md5_desc'           => 'Quando ativado, os ficheiros carregados através da biblioteca de multimédia ou do editor usam automaticamente um hash SHA-256 como nome de ficheiro (por exemplo, 8e2c4f1d...jpg), evitando caracteres corrompidos em nomes de ficheiro chineses e sobreposições por nomes duplicados.',
 ];

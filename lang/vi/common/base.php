@@ -63,4 +63,7 @@ return [
     'view'                    => 'Kiểm tra',
     'view_more'               => 'Xem thêm',
     'yes'                     => 'là',
+    'error'                   => 'Thao tác thất bại',
+    'installed_success'       => 'Cài đặt thành công',
+    'uninstalled_success'     => 'Gỡ cài đặt thành công',
 ];

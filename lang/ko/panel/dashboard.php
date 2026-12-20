@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => '독립적인 방문자 (uv)',
     'order_trends'      => '주문 추세',
     'vs_yesterday'      => '어제보다',
+    'revenue'           => '매출',
+    'orders'            => '주문',
+    'orders_unit'       => '건',
+    'customers_unit'    => '명',
+    'visits'            => '방문수',
+    'welcome'           => '다시 오신 것을 환영합니다',
+    'date_format'       => 'Y년 n월 j일',
 ];

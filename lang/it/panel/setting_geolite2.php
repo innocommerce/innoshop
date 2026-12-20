@@ -25,4 +25,7 @@ return [
     'geolite2_setting'           => 'Il GeoLite2',
     'geolite2_setting_desc'      => 'Configurazione del database GeoLite2 per il rilevamento automatico della posizione geografica dell’utente',
     'refresh_info'               => 'Aggiornare le nuove informazioni',
+    'download_empty'             => 'Il contenuto scaricato è vuoto. Riprova più tardi.',
+    'verify_failed'              => 'Verifica del file database non riuscita: :error',
+    'download_success'           => 'Installazione completata! I registri di accesso inizieranno a mostrare paese/città dei visitatori',
 ];

@@ -56,4 +56,6 @@ return [
     'table_prefix'           => 'Prefisso tabelle',
     'visit_backend'          => 'Visita il backend',
     'visit_frontend'         => 'Visita il frontend',
+    'demo_data'              => 'Importa dati demo',
+    'demo_data_hint'         => 'Importa contenuti di esempio come categorie, prodotti, brand, articoli e tag per provare subito il frontend. Deseleziona per un\\\'installazione vuota.',
 ];

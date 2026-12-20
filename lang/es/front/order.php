@@ -50,4 +50,6 @@ return [
     'unpaid'          => 'Sin pagar',
     'unshipped'       => 'Sin enviar',
     'view'            => 'Ver',
+    'shipping'        => 'Envío',
+    'balance'         => 'Descuento por saldo',
 ];

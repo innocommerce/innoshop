@@ -56,4 +56,6 @@ return [
     'table_prefix'           => 'Tabelprefix',
     'visit_backend'          => 'Bezoek backend',
     'visit_frontend'         => 'Bezoek frontend',
+    'demo_data'              => 'Demogegevens importeren',
+    'demo_data_hint'         => 'Importeer voorbeeldinhoud zoals categorieën, producten, merken, artikelen en tags om direct de front-end te ervaren. Vink uit voor een lege installatie.',
 ];

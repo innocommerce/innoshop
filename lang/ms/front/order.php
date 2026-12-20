@@ -50,4 +50,6 @@ return [
     'unpaid'          => 'Belum Dibayar',
     'unshipped'       => 'Belum Dihantar',
     'view'            => 'Lihat',
+    'shipping'        => 'Kos penghantaran',
+    'balance'         => 'Tolak baki',
 ];

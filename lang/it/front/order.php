@@ -50,4 +50,6 @@ return [
     'unpaid'          => 'Non pagato',
     'unshipped'       => 'Non spedito',
     'view'            => 'Visualizza',
+    'shipping'        => 'Spese di spedizione',
+    'balance'         => 'Detrazione dal saldo',
 ];

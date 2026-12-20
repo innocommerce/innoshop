@@ -25,4 +25,7 @@ return [
     'geolite2_setting'           => 'Thiết lập GeoLite2',
     'geolite2_setting_desc'      => 'Cấu hình cơ sở dữ liệu GeoLite2 để tự động phát hiện vị trí địa lý của người dùng',
     'refresh_info'               => 'Làm mới thông tin',
+    'download_empty'             => 'Nội dung tải xuống trống, vui lòng thử lại sau',
+    'verify_failed'              => 'Xác minh tệp cơ sở dữ liệu thất bại: :error',
+    'download_success'           => 'Cài đặt thành công! Bản ghi truy cập sẽ bắt đầu hiển thị quốc gia/thành phố của khách truy cập',
 ];

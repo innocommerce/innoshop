@@ -62,4 +62,12 @@ return [
     'visit_order_to_review'          => 'пожалуйста, перейдите в личный кабинет, чтобы оставить обзор',
     'your_review'                    => 'ваш обзор',
     'min_quantity_notice'            => 'Минимальное количество заказа: :min шт',
+    'add_selected_to_cart'           => 'Добавить выбранные товары',
+    'enter_customization'            => 'Введите ваши пожелания по настройке...',
+    'dimensions'                     => 'Размеры',
+    'length'                         => 'Длина',
+    'width'                          => 'Ширина',
+    'height'                         => 'Высота',
+    'sku_list'                       => 'Список SKU',
+    'minimum_notice'                 => 'Минимальный заказ: :min шт.',
 ];

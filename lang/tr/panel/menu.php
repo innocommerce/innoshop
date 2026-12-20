@@ -80,4 +80,7 @@ return [
     'plugin-market'          => 'Plugin Market',
     'plugins'                => 'Plugins',
     'theme-market'           => 'Theme Market',
+    'analytics_bot'          => 'Bot analizi',
+    'system_tasks'           => 'Sistem görevleri',
+    'announcements'          => 'Duyuru yönetimi',
 ];

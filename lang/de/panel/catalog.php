@@ -8,7 +8,9 @@
  */
 
 return [
-    'parent'       => 'Übergeordnete Kategorie',
-    'root_catalog' => 'Wurzelzeug.',
-    'title'        => 'Titel',
+    'parent'            => 'Übergeordnete Kategorie',
+    'root_catalog'      => 'Wurzelzeug.',
+    'title'             => 'Titel',
+    'image'             => 'Kategoriebild',
+    'image_description' => 'Hauptbild der Kategorie, das die Kategorie repräsentiert',
 ];

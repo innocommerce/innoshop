@@ -49,4 +49,7 @@ return [
     'total_trends'          => 'Total Pesanan',
     'unpaid_orders'         => 'Pesanan yang belum dibayar',
     'vs_last_period'        => 'Kontras dengan progres',
+    'reaggregate'           => 'Agregasi ulang',
+    'reaggregate_success'   => 'Agregasi ulang selesai',
+    'reaggregate_queued'    => 'Tugas agregasi telah dikirim, data akan otomatis siap nanti',
 ];

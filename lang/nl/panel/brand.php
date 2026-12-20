@@ -8,7 +8,8 @@
  */
 
 return [
-    'first' => 'First letter',
-    'logo'  => 'Logo',
-    'name'  => 'Brand name',
+    'first'   => 'First letter',
+    'logo'    => 'Logo',
+    'name'    => 'Brand name',
+    'content' => 'Merkbeschrijving',
 ];

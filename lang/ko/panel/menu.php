@@ -80,4 +80,7 @@ return [
     'plugin-market'          => 'Plugin Market',
     'plugins'                => 'Plugins',
     'theme-market'           => 'Theme Market',
+    'analytics_bot'          => '크롤러 분석',
+    'system_tasks'           => '시스템 작업',
+    'announcements'          => '공지 관리',
 ];

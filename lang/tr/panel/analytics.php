@@ -49,4 +49,7 @@ return [
     'total_trends'          => 'Toplam Sipariş',
     'unpaid_orders'         => 'Ödenmeyen emirler',
     'vs_last_period'        => 'Önceki dönemle karşılaştırıldığında',
+    'reaggregate'           => 'Yeniden topla',
+    'reaggregate_success'   => 'Yeniden toplama tamamlandı',
+    'reaggregate_queued'    => 'Toplama görevi sıraya alındı, veriler birazdan otomatik olarak hazır olacak',
 ];

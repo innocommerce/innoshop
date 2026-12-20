@@ -50,4 +50,6 @@ return [
     'unpaid'          => 'Unbezahlt',
     'unshipped'       => 'Nicht versendet',
     'view'            => 'Ansehen',
+    'shipping'        => 'Versandkosten',
+    'balance'         => 'Guthaben anrechnen',
 ];

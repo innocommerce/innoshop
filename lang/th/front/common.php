@@ -46,4 +46,8 @@ return [
     'telephone'                       => 'โทรศัพท์',
     'text_hint'                       => 'คำใบ้',
     'orders'                          => 'คำสั่งซื้อของฉัน',
+    'catalogs'                        => 'แคตตาล็อก',
+    'currency'                        => 'สกุลเงิน',
+    'language'                        => 'ภาษา',
+    'shop_now'                        => 'ซื้อเลย',
 ];

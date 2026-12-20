@@ -46,4 +46,8 @@ return [
     'telephone'                       => '전화번호',
     'text_hint'                       => '힌트',
     'orders'                          => '주문내역',
+    'catalogs'                        => '카탈로그',
+    'currency'                        => '통화',
+    'language'                        => '언어',
+    'shop_now'                        => '바로 구매',
 ];

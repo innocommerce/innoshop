@@ -303,4 +303,5 @@ return [
     'withdrawals_change_status'          => 'Change Withdrawal Status',
     'withdrawals_index'                  => 'Withdrawals Index',
     'withdrawals_show'                   => 'Show Withdrawal',
+    'analytics_bot'                      => 'Crawleranalyse',
 ];

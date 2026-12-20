@@ -25,4 +25,7 @@ return [
     'geolite2_setting'           => 'GeoLite2 siap',
     'geolite2_setting_desc'      => 'GeoLite2 database mendeteksi secara otomatis lokasi geografis pengguna',
     'refresh_info'               => 'Informasi refresh',
+    'download_empty'             => 'Konten unduhan kosong, silakan coba lagi nanti',
+    'verify_failed'              => 'Verifikasi file database gagal: :error',
+    'download_success'           => 'Instalasi berhasil! Log kunjungan akan mulai menampilkan negara/kota pengunjung',
 ];

@@ -80,4 +80,7 @@ return [
     'plugin-market'          => 'Plugin Market',
     'plugins'                => 'Plugins',
     'theme-market'           => 'Theme Market',
+    'analytics_bot'          => 'ការវិភាគ crawler',
+    'system_tasks'           => 'កិច្ចការប្រព័ន្ធ',
+    'announcements'          => 'គ្រប់គ្រងសេចក្តីជូនដំណឹង',
 ];

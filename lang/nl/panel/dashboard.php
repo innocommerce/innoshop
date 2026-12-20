@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => 'Independent Visitor (UV',
     'order_trends'      => 'Besteltrends',
     'vs_yesterday'      => 'Compared with yesterday',
+    'revenue'           => 'Omzet',
+    'orders'            => 'Bestellingen',
+    'orders_unit'       => 'bestellingen',
+    'customers_unit'    => 'personen',
+    'visits'            => 'Bezoeken',
+    'welcome'           => 'Welkom terug',
+    'date_format'       => 'd-m-Y',
 ];

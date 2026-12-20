@@ -49,4 +49,7 @@ return [
     'total_trends'          => 'Totale bestellingen',
     'unpaid_orders'         => 'Unpaid order',
     'vs_last_period'        => 'Compared with the previous issue',
+    'reaggregate'           => 'Opnieuw aggregeren',
+    'reaggregate_success'   => 'Opnieuw aggregeren voltooid',
+    'reaggregate_queued'    => 'Aggregatietaak is ingediend; de gegevens zijn binnenkort automatisch beschikbaar',
 ];

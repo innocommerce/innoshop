@@ -49,4 +49,7 @@ return [
     'total_trends'          => 'Totale ordini',
     'unpaid_orders'         => 'Ordini di pagamento in sospeso',
     'vs_last_period'        => 'Confronto con il periodo precedente',
+    'reaggregate'           => 'Ricalcola aggregazione',
+    'reaggregate_success'   => 'Ricalcolo aggregazione completato',
+    'reaggregate_queued'    => 'Attività di aggregazione inviata: i dati saranno pronti a breve',
 ];

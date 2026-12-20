@@ -62,4 +62,12 @@ return [
     'visit_order_to_review'          => 'View Order to Add a Review',
     'your_review'                    => 'Your Review',
     'min_quantity_notice'            => 'ចំនួនទិញអប្បបរមា: :min ឯកតា',
+    'add_selected_to_cart'           => 'បន្ថែមទំនិញដែលបានជ្រើសរើស',
+    'enter_customization'            => 'សូមបំពេញតម្រូវការផ្ទាល់ខ្លួនរបស់អ្នក...',
+    'dimensions'                     => 'វិមាត្រ',
+    'length'                         => 'ប្រវែង',
+    'width'                          => 'ទទឹង',
+    'height'                         => 'កម្ពស់',
+    'sku_list'                       => 'បញ្ជី SKU',
+    'minimum_notice'                 => 'បរិមាណបញ្ជាទិញអប្បបរមា៖ :min ដុំ',
 ];

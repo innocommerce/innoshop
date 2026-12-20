@@ -49,4 +49,7 @@ return [
     'total_trends'          => '주문 총액 추세',
     'unpaid_orders'         => '미지급주문서',
     'vs_last_period'        => '지난 기간과 대비하다',
+    'reaggregate'           => '재집계',
+    'reaggregate_success'   => '재집계 완료',
+    'reaggregate_queued'    => '집계 작업이 제출되었습니다. 잠시 후 데이터가 자동으로 준비됩니다',
 ];

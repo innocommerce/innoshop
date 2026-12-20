@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => 'Независимый посетитель',
     'order_trends'      => 'Тенденции заказов',
     'vs_yesterday'      => 'Вчера.',
+    'revenue'           => 'Выручка',
+    'orders'            => 'Заказы',
+    'orders_unit'       => 'зак.',
+    'customers_unit'    => 'чел.',
+    'visits'            => 'Посещения',
+    'welcome'           => 'Добро пожаловать',
+    'date_format'       => 'd.m.Y',
 ];

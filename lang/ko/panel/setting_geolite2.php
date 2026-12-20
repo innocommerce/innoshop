@@ -25,4 +25,7 @@ return [
     'geolite2_setting'           => 'geolite2 설정',
     'geolite2_setting_desc'      => 'geolite2 데이터베이스를 설정하여 사용자의 지리적 위치를 자동으로 탐지한다',
     'refresh_info'               => '정보 새로 고침',
+    'download_empty'             => '다운로드 내용이 비어 있습니다. 잠시 후 다시 시도하세요',
+    'verify_failed'              => '라이브러리 파일 검증 실패: :error',
+    'download_success'           => '설치 성공! 방문 기록에 방문자 국가/도시가 표시되기 시작합니다',
 ];

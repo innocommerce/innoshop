@@ -56,4 +56,6 @@ return [
     'table_prefix'           => 'Tiền tố bảng',
     'visit_backend'          => 'Truy cập backend',
     'visit_frontend'         => 'Truy cập frontend',
+    'demo_data'              => 'Nhập dữ liệu mẫu',
+    'demo_data_hint'         => 'Nhập nội dung mẫu như danh mục, sản phẩm, thương hiệu, bài viết và thẻ để trải nghiệm ngay giao diện cửa hàng. Nếu muốn cài đặt trắng, hãy bỏ chọn.',
 ];

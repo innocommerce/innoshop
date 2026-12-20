@@ -12,4 +12,6 @@ return [
     '403_description' => 'Maaf, anda tidak memiliki izin untuk mengakses halaman ini. Silahkan hubungi administrator untuk membuka izin yang relevan.',
     '403_home'        => 'Kembali ke rumah',
     '403_title'       => 'Tidak ada akses',
+    '404_title'       => 'Halaman tidak ditemukan',
+    '404_description' => 'Halaman yang Anda kunjungi tidak ada atau telah dihapus.',
 ];

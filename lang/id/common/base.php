@@ -63,4 +63,7 @@ return [
     'view'                    => 'memeriksa',
     'view_more'               => 'Lihat lebih',
     'yes'                     => 'adalah',
+    'error'                   => 'Operasi gagal',
+    'installed_success'       => 'Instalasi berhasil',
+    'uninstalled_success'     => 'Uninstal berhasil',
 ];

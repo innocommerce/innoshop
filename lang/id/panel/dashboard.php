@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => 'Sinar ultraviolet, tamu yang berjiwa bebas.',
     'order_trends'      => 'Tren Pesanan',
     'vs_yesterday'      => 'Dari kemarin',
+    'revenue'           => 'Pendapatan',
+    'orders'            => 'Pesanan',
+    'orders_unit'       => 'pesanan',
+    'customers_unit'    => 'orang',
+    'visits'            => 'Kunjungan',
+    'welcome'           => 'Selamat datang kembali',
+    'date_format'       => 'j M Y',
 ];

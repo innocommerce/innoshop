@@ -26,4 +26,11 @@ return [
     'unique_visitors'   => 'زائر مستقل (UV)',
     'order_trends'      => 'اتجاهات الطلبات',
     'vs_yesterday'      => 'أكثر من الماضي',
+    'revenue'           => 'الإيرادات',
+    'orders'            => 'الطلبات',
+    'orders_unit'       => 'طلب',
+    'customers_unit'    => 'شخص',
+    'visits'            => 'الزيارات',
+    'welcome'           => 'مرحبًا بعودتك',
+    'date_format'       => 'Y/m/d',
 ];
