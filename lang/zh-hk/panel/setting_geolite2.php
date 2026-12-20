@@ -25,4 +25,7 @@ return [
     'geolite2_setting'           => 'GeoLite2 設置',
     'geolite2_setting_desc'      => '配置 GeoLite2 數據庫以自動檢測用戶地理位置',
     'refresh_info'               => '刷新信息',
+    'download_empty'             => '下載內容為空，請稍後重試',
+    'verify_failed'              => '庫文件校驗失敗：:error',
+    'download_success'           => '安裝成功！訪問記錄將開始顯示訪客國家/城市',
 ];

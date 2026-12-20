@@ -56,4 +56,6 @@ return [
     'table_prefix'           => '表前綴',
     'visit_backend'          => '訪問後台',
     'visit_frontend'         => '訪問前台',
+    'demo_data'              => '導入演示數據',
+    'demo_data_hint'         => '導入分類、商品、品牌、文章和標籤等示例內容，便於立即體驗前台效果。如需空白安裝請取消勾選。',
 ];

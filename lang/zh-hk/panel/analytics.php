@@ -49,4 +49,7 @@ return [
     'total_trends'          => '訂單總額',
     'unpaid_orders'         => '未支付訂單',
     'vs_last_period'        => '對比上期',
+    'reaggregate'           => '重新聚合',
+    'reaggregate_success'   => '重新聚合完成',
+    'reaggregate_queued'    => '聚合任務已提交，數據稍後將自動就緒',
 ];

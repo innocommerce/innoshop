@@ -80,4 +80,7 @@ return [
     'plugin-market'          => '插件市場',
     'plugins'                => '插件管理',
     'theme-market'           => '主題市場',
+    'analytics_bot'          => '爬蟲分析',
+    'system_tasks'           => '系統任務',
+    'announcements'          => '公告管理',
 ];
