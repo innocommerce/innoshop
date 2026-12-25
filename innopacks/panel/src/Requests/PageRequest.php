@@ -51,6 +51,14 @@ class PageRequest extends FormRequest
             "translations.$defaultLocale.title"   => 'required',
             "translations.$defaultLocale.content" => ['required', 'string', rich_text_max_rule(100000)],
 
+            // Every field that a translation row may carry needs a rule:
+            // Request::validated() drops everything without a rule, so the
+            // API (PATCH /api/panel/pages) would silently write only the
+            // meta_* fields and lose title/content.
+            'translations.*.locale'  => 'nullable',
+            'translations.*.title'   => 'nullable|string|max:191',
+            'translations.*.content' => 'nullable|string',
+
             'translations.*.meta_title'       => 'max:500',
             'translations.*.meta_keywords'    => 'max:500',
             'translations.*.meta_description' => 'max:1000',

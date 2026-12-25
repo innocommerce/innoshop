@@ -48,6 +48,15 @@ class CategoryRequest extends FormRequest
             "translations.$defaultLocale.locale" => 'required',
             "translations.$defaultLocale.name"   => 'required',
 
+            // Every field that a translation row may carry needs a rule:
+            // Request::validated() drops everything without a rule, so the
+            // API (PATCH /api/panel/categories) would silently write only the
+            // meta_* fields and lose name/summary/content.
+            'translations.*.locale'  => 'nullable',
+            'translations.*.name'    => 'nullable|string|max:191',
+            'translations.*.summary' => 'nullable|string|max:65535',
+            'translations.*.content' => 'nullable|string',
+
             'translations.*.meta_title'       => 'max:500',
             'translations.*.meta_keywords'    => 'max:500',
             'translations.*.meta_description' => 'max:1000',
