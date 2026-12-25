@@ -1,17 +1,22 @@
 @php
     // Server-side hydration: cart data rides along the main HTML response
     // instead of costing an extra HTTP round trip (cart/mini) on every page.
-    try {
-        $miniCartBoot = \InnoShop\Common\Services\CartService::getInstance()->handleResponse();
-    } catch (\Throwable $e) {
-        $miniCartBoot = null;
+    // Reuse a payload already built by the header (shared through
+    // view()->share('miniCartBootPayload', ...)) to avoid querying twice.
+    $miniCartBoot = $miniCartBoot ?? ($miniCartBootPayload ?? null);
+    if ($miniCartBoot === null) {
+        try {
+            $miniCartBoot = \InnoShop\Common\Services\CartService::getInstance()->handleResponse();
+        } catch (\Throwable $e) {
+            $miniCartBoot = null;
+        }
     }
 @endphp
 <!-- Mini Cart Component -->
 <div class="offcanvas offcanvas-end" style="width: 400px;" tabindex="-1" id="miniCart" aria-labelledby="miniCartLabel">
   <div class="offcanvas-header border-bottom">
     <h5 class="offcanvas-title" id="miniCartLabel">{{ __('front/cart.cart') }}</h5>
-    <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="{{ __('common/base.close') }}"></button>
   </div>
   <div class="offcanvas-body p-0 d-flex flex-column" style="height: calc(100vh - 60px);" v-cloak>
     <!-- Empty cart state -->
