@@ -18,6 +18,7 @@ use InnoShop\Common\Middleware\EventActionHook;
 use InnoShop\Common\Models\Admin;
 use InnoShop\Common\Services\StorageService;
 use InnoShop\Panel\Console\Commands\ChangeRootPassword;
+use InnoShop\Panel\Console\Commands\ImportThemeDemo;
 use InnoShop\Panel\Middleware\AdminAuthenticate;
 use InnoShop\Panel\Middleware\GlobalPanelData;
 use InnoShop\Panel\Middleware\SetPanelLocale;
