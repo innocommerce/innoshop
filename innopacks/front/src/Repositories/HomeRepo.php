@@ -70,16 +70,25 @@ class HomeRepo
 
         $locale         = front_locale_code();
         $fallbackLocale = (string) config('app.locale', 'en');
+        $defaultLocale  = setting_locale_code();
 
         $out = [];
         foreach ($slides as $item) {
             $images = $item['image'] ?? null;
-            if (! is_array($images) || ($images[$locale] ?? '') === '') {
+            if (! is_array($images)) {
                 continue;
             }
 
-            $imagePath = (string) ($images[$locale] ?? '');
-            $isVideo   = (bool) preg_match('/\.(mp4|webm|ogg)(\?|$)/i', $imagePath);
+            // The image is stored per locale. A language that has no image yet
+            // must not make the whole slide disappear (the homepage then has
+            // no hero at all): fall back to the storefront default language,
+            // then to any language that has an image.
+            $imagePath = $this->resolveLocalizedSlideImage($images, $locale, $defaultLocale, $fallbackLocale);
+            if ($imagePath === '') {
+                continue;
+            }
+
+            $isVideo = (bool) preg_match('/\.(mp4|webm|ogg)(\?|$)/i', $imagePath);
 
             $titles    = is_array($item['title'] ?? null) ? $item['title'] : [];
             $subtitles = is_array($item['subtitle'] ?? null) ? $item['subtitle'] : [];
@@ -93,11 +102,46 @@ class HomeRepo
             $item['image_alt']             = $displayTitle !== '' ? $displayTitle : __('front/common.home');
             $item['has_slideshow_caption'] = $displayTitle !== '' || $displaySubtitle !== '';
             $item['is_video']              = $isVideo;
+            // The resolved image path for the view: it may come from another
+            // language than the current one, so the view must not look the
+            // raw per-locale map up by itself.
+            $item['image_path']            = $imagePath;
+
+            // Write the resolved image back into the per-locale map, so every
+            // theme that reads $slide['image'][$slide['locale']] (or
+            // $slide['image'][front_locale_code()]) keeps working and shows
+            // the fallback image instead of an empty hero.
+            $item['image'][$locale] = $imagePath;
 
             $out[] = $item;
         }
 
         return $out;
+    }
+
+    /**
+     * Resolve the slideshow image for the current locale: current locale, then
+     * the storefront default language, then the app fallback, then any locale
+     * that has an image.
+     *
+     * @param  array<string, string>  $images
+     */
+    private function resolveLocalizedSlideImage(array $images, string $locale, string $defaultLocale, string $fallbackLocale): string
+    {
+        foreach ([$locale, $defaultLocale, $fallbackLocale] as $candidate) {
+            $path = (string) ($images[$candidate] ?? '');
+            if ($path !== '') {
+                return $path;
+            }
+        }
+
+        foreach ($images as $path) {
+            if (is_string($path) && $path !== '') {
+                return $path;
+            }
+        }
+
+        return '';
     }
 
     /**
