@@ -1,4 +1,5 @@
-@if((is_array($product->images) && count($product->images) > 1) || $product->video)
+@php $hasGallery = (is_array($product->images) && count($product->images) > 1) || $product->video; @endphp
+@if($hasGallery)
   <!-- Desktop thumbnails -->
   <div class="sub-product-img d-none d-lg-block">
     <div class="swiper" id="sub-product-img-swiper">
@@ -44,7 +45,7 @@
 @endif
 
 <!-- Desktop main image -->
-<div class="main-product-img d-none d-lg-block position-relative w-100 overflow-hidden bg-light" style="aspect-ratio: 1/1;">
+<div class="main-product-img {{ $hasGallery ? 'd-none' : '' }} d-lg-block position-relative w-100 overflow-hidden bg-light" style="aspect-ratio: 1/1;">
   @hookinsert('front.product.show.image.before')
   <img src="{{ $product->image_url }}" class="img-fluid main-image w-100 h-100" style="object-fit: cover;">
 
@@ -57,7 +58,7 @@
 </div>
 
 <!-- Mobile slideshow -->
-@if((is_array($product->images) && count($product->images) > 1) || $product->video)
+@if($hasGallery)
   <div class="mobile-product-slideshow d-lg-none position-relative w-100 overflow-hidden bg-light" style="aspect-ratio: 1/1;">
     <div class="swiper" id="mobile-product-swiper">
       <div class="swiper-wrapper">
