@@ -60,3 +60,4 @@ public/vendor/scribe_panel/
 # SEO generated files (runtime generated, do not commit)
 public/llms.txt
 public/robots.txt
+innopacks/*/.phpunit.result.cache
