@@ -17,8 +17,14 @@
           >
             @{{ lang.narrow_screen }}
           </div>
-          <div 
-            :class="['segmented-btn', { active: module.width === 'wide' }]" 
+          <div
+            :class="['segmented-btn', { active: module.width === 'theme' }]"
+            @click="setModuleWidth('theme')"
+          >
+            @{{ lang.theme_width }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: module.width === 'wide' }]"
             @click="setModuleWidth('wide')"
           >
             @{{ lang.wide_screen }}
@@ -40,11 +46,12 @@
         @{{ lang.module_title }}
       </div>
       <div class="section-content">
-        <text-i18n 
-          v-model="module.title" 
-          @change="onChange" 
+        <locale-field
+          v-model="module.title"
+          @input="onChange"
           :placeholder="lang.enter_module_title"
-        ></text-i18n>
+          :label="lang.module_title"
+        ></locale-field>
       </div>
     </div>
 
@@ -234,6 +241,42 @@
       </div>
     </div>
 
+    {{-- 悬停效果（#15）：'' 内建悬停（默认）/ none 无 / lift / zoom 效果层档位 --}}
+    <div class="editor-section">
+      <div class="section-title">
+        <i class="el-icon-pointer"></i>
+        @{{ lang.effect_hover }}
+      </div>
+      <div class="section-content">
+        <div class="segmented-buttons">
+          <div
+            :class="['segmented-btn', { active: (module.hover || '') === '' }]"
+            @click="setHover('')"
+          >
+            @{{ lang.hover_builtin }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: module.hover === 'none' }]"
+            @click="setHover('none')"
+          >
+            @{{ lang.hover_none }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: module.hover === 'lift' }]"
+            @click="setHover('lift')"
+          >
+            @{{ lang.hover_lift }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: module.hover === 'zoom' }]"
+            @click="setHover('zoom')"
+          >
+            @{{ lang.hover_zoom }}
+          </div>
+        </div>
+      </div>
+    </div>
+
     {{-- 图文项管理 --}}
     <div class="editor-section">
       <div class="section-title">
@@ -414,6 +457,10 @@
       if (!this.module.autoplay) {
         this.$set(this.module, 'autoplay', false);
       }
+      // hover 档位默认值（#15）：空串 = 内建悬停，存量内容零变化
+      if (!this.module.hover) {
+        this.$set(this.module, 'hover', '');
+      }
       if (!this.module.autoplaySpeed) {
         this.$set(this.module, 'autoplaySpeed', 3000);
       }
@@ -444,6 +491,12 @@
     },
 
     methods: {
+      // hover 档位写入（#15）：'' = 内建悬停（存量默认）
+      setHover(value) {
+        this.$set(this.module, 'hover', value);
+        this.onChange();
+      },
+
       onChange() {
         // 清除之前的定时器
         if (this.debounceTimer) {

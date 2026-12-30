@@ -18,8 +18,14 @@
             <i class="el-icon-copy-document"></i>
             @{{ lang.narrow_screen }}
           </div>
-          <div 
-            :class="['segmented-btn', { active: form.width === 'wide' }]" 
+          <div
+            :class="['segmented-btn', { active: form.width === 'theme' }]"
+            @click="form.width = 'theme'"
+          >
+            @{{ lang.theme_width }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: form.width === 'wide' }]"
             @click="form.width = 'wide'"
           >
             <i class="el-icon-copy-document"></i>
@@ -43,7 +49,7 @@
         @{{ lang.module_title }}
       </div>
       <div class="section-content">
-        <text-i18n v-model="form.title"></text-i18n>
+        <locale-field v-model="form.title" :placeholder="lang.enter_module_title" :label="lang.module_title"></locale-field>
       </div>
     </div>
 
@@ -157,6 +163,42 @@
         </div>
       </div>
     </div>
+    {{-- 悬停效果（批次 4）：复用效果层白名单档位，空串 = 无效果 --}}
+    <div class="editor-section">
+      <div class="section-title">
+        <i class="el-icon-pointer"></i>
+        @{{ lang.effect_hover }}
+      </div>
+      <div class="section-content">
+        <div class="segmented-buttons">
+          <div
+            :class="['segmented-btn', { active: (form.hover || '') === '' }]"
+            @click="setHover('')"
+          >
+            @{{ lang.hover_none }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: form.hover === 'lift' }]"
+            @click="setHover('lift')"
+          >
+            @{{ lang.hover_lift }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: form.hover === 'zoom' }]"
+            @click="setHover('zoom')"
+          >
+            @{{ lang.hover_zoom }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: form.hover === 'color' }]"
+            @click="setHover('color')"
+          >
+            @{{ lang.hover_color }}
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -192,6 +234,11 @@
       if (!this.form.sort) {
         this.$set(this.form, 'sort', 'sales_desc');
       }
+      // 效果档位默认值（批次 4）：空串 = opt-in，存量模块零变化
+      if (!this.form.hover) {
+        this.$set(this.form, 'hover', '');
+      }
+
 
       // 设置已保存的分类名称到搜索框中
       if (this.form.category_name) {
@@ -202,6 +249,10 @@
     computed: {},
 
     methods: {
+    setHover(value) {
+      this.$set(this.form, 'hover', value);
+      this.onChange();
+    },
       querySearch(keyword, cb) {
         let url = 'api/panel/categories/autocomplete';
         if (keyword && keyword.length > 0) {

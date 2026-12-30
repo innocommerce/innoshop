@@ -1,8 +1,10 @@
 @if (!empty($content['images']))
-  @push('header')
-    <script src="{{ asset('vendor/swiper/swiper-bundle.min.js') }}"></script>
-    <link rel="stylesheet" href="{{ asset('vendor/swiper/swiper-bundle.min.css') }}">
-    <style>
+  {{-- 模块样式/资源与 markup 共置（内联输出）：设计器 AJAX 预览回填走局部视图渲染，
+       没有 layout，@push 内容会被静默丢弃（#28）—— .swiper-slide img{width:100%}
+       缺失后图片回落自然宽度，画布上"不是全屏"。其它模块视图均为内联样式。 --}}
+  <script src="{{ asset('vendor/swiper/swiper-bundle.min.js') }}"></script>
+  <link rel="stylesheet" href="{{ asset('vendor/swiper/swiper-bundle.min.css') }}">
+  <style>
       .slideshow-link {
         display: block;
         width: 100%;
@@ -129,9 +131,8 @@
       }
 
     </style>
-  @endpush
   <section class="module-line">
-    <div class="{{ $content['width_class'] ?? 'container' }}">
+    <div class="{{ $content['width_class'] ?? pb_get_width_class($content['width'] ?? 'wide') }}">
       <div class="swiper" id="module-swiper-{{ $module_id }}">
         <div class="swiper-wrapper module-swiper">
           @foreach ($content['images'] as $image)
@@ -195,15 +196,25 @@
     </div>
   </section>
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      new Swiper('#module-swiper-{{ $module_id }}', {
-        loop: {{ ($content['images_count'] ?? 0) > 1 ? 'true' : 'false' }},
-        pagination: {
-          el: '.swiper-pagination',
-          clickable: true,
-        },
-        autoplay: {{ ($content['images_count'] ?? 0) > 1 ? '{delay: 3000, disableOnInteraction: false}' : 'false' }},
-      });
-    });
+    // AJAX 注入（设计器预览回填）时 DOMContentLoaded 已错过、swiper bundle 仍在异步
+    // 加载——轮询 window.Swiper 就绪后再初始化，整页/局部两条渲染路径都生效（#28）。
+    (function () {
+      var tries = 0;
+      (function bootSlideshow() {
+        if (typeof window.Swiper === 'undefined') {
+          if (++tries > 40) { return; } // swiper 资源始终未就绪，最多等 ~2s 后放弃
+          setTimeout(bootSlideshow, 50);
+          return;
+        }
+        new Swiper('#module-swiper-{{ $module_id }}', {
+          loop: {{ ($content['images_count'] ?? 0) > 1 ? 'true' : 'false' }},
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          autoplay: {{ ($content['images_count'] ?? 0) > 1 ? '{delay: 3000, disableOnInteraction: false}' : 'false' }},
+        });
+      })();
+    })();
   </script>
 @endif

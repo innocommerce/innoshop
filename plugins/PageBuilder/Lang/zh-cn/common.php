@@ -32,6 +32,17 @@ return [
     'media_module'        => '媒体模块',
     'content_module'      => '内容模块',
     'layout_module'       => '布局模块',
+    'theme_sections'      => '主题区块',
+    'theme_section_restore' => '已删除·点击恢复',
+    'plugin_modules'      => '插件模块',
+    'section_edit'        => '区块编辑',
+
+    // Plugin settings (fields.php)
+    'home_mode'            => '首页渲染方式',
+    'home_mode_help'       => '「自动」：站点已保存首页数据时由页面编辑器渲染首页，否则由主题渲染（推荐）。「始终由页面编辑器接管」：即便没有首页数据也由编辑器渲染。「始终由主题渲染」：首页始终由主题输出，已保存的首页模块数据仍保留但不再展示。已适配主题编排的主题（含 setup/sections.php）始终由主题自身渲染首页，此设置不生效。',
+    'home_mode_auto'       => '自动（推荐）',
+    'home_mode_builder'    => '始终由页面编辑器接管',
+    'home_mode_theme'      => '始终由主题渲染',
 
     // Common UI
     'hint'    => '提示',
@@ -86,4 +97,11 @@ return [
     // Success messages
     'saved_successfully'         => '保存成功',
     'demo_imported_successfully' => '演示数据导入成功',
+
+    'demo_imported_successfully' => '演示数据导入成功',
+
+    // Entity picker page (vocabulary v4, served in the designer's hidden iframe)
+    'entity_picker_loading' => '正在加载选择组件……',
+    'entity_picker_missing' => '选择组件加载失败，请刷新后台页面后重试。',
 ];
+

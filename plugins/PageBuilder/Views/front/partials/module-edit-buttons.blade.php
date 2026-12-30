@@ -1,5 +1,5 @@
 {{-- 编辑按钮 --}}
-@if (request()->get('design'))
+@if (pb_is_design_mode())
   <div class="module-edit">
     <div class="edit-wrap">
       <div class="up" title="{{ __('PageBuilder::modules.move_up') }}" data-action="move-up" data-module-id="{{ $module['module_id'] ?? $loop->index }}">

@@ -16,8 +16,14 @@
           >
             @{{ lang.narrow_screen }}
           </div>
-          <div 
-            :class="['segmented-btn', { active: module.width === 'wide' }]" 
+          <div
+            :class="['segmented-btn', { active: module.width === 'theme' }]"
+            @click="module.width = 'theme'"
+          >
+            @{{ lang.theme_width }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: module.width === 'wide' }]"
             @click="module.width = 'wide'"
           >
             @{{ lang.wide_screen }}
@@ -104,7 +110,7 @@
                   <i class="el-icon-edit"></i>
                   @{{ lang.title_settings }}
                 </div>
-                <text-i18n v-model="item.title" @change="onChange" :placeholder="lang.enter_title"></text-i18n>
+                <locale-field v-model="item.title" @input="onChange" :placeholder="lang.enter_title" :label="lang.enter_title"></locale-field>
                 <div class="form-row">
                   <div class="form-group">
                     <label class="form-label">@{{ lang.title_color }}</label>
@@ -123,7 +129,7 @@
                   <i class="el-icon-document"></i>
                   @{{ lang.subtitle_settings }}
                 </div>
-                <text-i18n v-model="item.subtitle" @change="onChange" :placeholder="lang.enter_subtitle"></text-i18n>
+                <locale-field v-model="item.subtitle" @input="onChange" :placeholder="lang.enter_subtitle" :label="lang.enter_subtitle"></locale-field>
                 <div class="form-row">
                   <div class="form-group">
                     <label class="form-label">@{{ lang.subtitle_color }}</label>
@@ -142,7 +148,7 @@
                   <i class="el-icon-mouse"></i>
                   @{{ lang.button_settings }}
                 </div>
-                <text-i18n v-model="item.button_text" @change="onChange" :placeholder="lang.enter_button_text"></text-i18n>
+                <locale-field v-model="item.button_text" @input="onChange" :placeholder="lang.enter_button_text" :label="lang.enter_button_text"></locale-field>
                 <div class="setting-group mt-3">
                   <div class="section-subtitle">
                     <i class="el-icon-link"></i>

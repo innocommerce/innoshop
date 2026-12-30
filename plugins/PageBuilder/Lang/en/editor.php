@@ -11,6 +11,7 @@ return [
     // Module width settings
     'module_width'  => 'Module Width',
     'narrow_screen' => 'Narrow',
+    'theme_width'   => 'Theme',
     'wide_screen'   => 'Wide',
     'full_screen'   => 'Full',
 
@@ -27,6 +28,17 @@ return [
     'items_3'          => '3',
     'items_4'          => '4',
     'items_6'          => '6',
+
+    // Effect tiers (batch 4): empty string = no effect (opt-in)
+    'effect_hover'     => 'Hover Effect',
+    'hover_none'       => 'None',
+    'hover_builtin'    => 'Built-in',
+    'hover_lift'       => 'Lift',
+    'hover_zoom'       => 'Zoom',
+    'hover_color'      => 'Color',
+    'image_layout'     => 'Image Layout',
+    'layout_stack'     => 'Stack',
+    'layout_columns'   => 'Grid',
 
     // Product settings
     'product_settings'            => 'Product Settings',
@@ -210,6 +222,7 @@ return [
     'video_title'             => 'Video Title',
     'video_description'       => 'Video Description',
     'video_controls'          => 'Video Controls',
+    'video_autoplay'          => 'Autoplay',
     'loop'                    => 'Loop',
     'muted'                   => 'Muted',
     'show_controls'           => 'Show Controls',

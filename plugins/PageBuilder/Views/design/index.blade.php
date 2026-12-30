@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <base href="{{ panel_route('home.index') }}">
+  <base href="{{ url(panel_name()) }}">
   <title>{{ $plugin->getLocaleName() }} - InnoShop</title>
   <meta name="keywords" content="@yield('keywords', 'InnoShop, Innovative, Open Source, Laravel, Multi-language, Multi-currency, Hook, Plugin Architecture, Flexible, Powerful')">
   <meta name="generator" content="InnoShop {{ innoshop_version() }}">
@@ -67,6 +67,7 @@
   </div>
 
   {{-- Vue App --}}
+  @include('PageBuilder::design.scripts.entity-picker-bridge')
   @include('PageBuilder::design.scripts.vue-app')
 
   {{-- Iframe Events --}}
@@ -89,12 +90,16 @@
   @include('PageBuilder::design.editors.image-text-list')
   @include('PageBuilder::design.editors.brands')
   @include('PageBuilder::design.editors.brand-products')
+  @include('PageBuilder::design.editors.layout-section')
   
   {{-- Public Components --}}
   @include('PageBuilder::design.components.single-image-selector')
   @include('PageBuilder::design.components.multi-image-selector')
   @include('PageBuilder::design.components.link-selector')
   @include('PageBuilder::design.components.i18n')
+  @include('PageBuilder::design.components.locale-field')
+  @include('PageBuilder::design.components.list-field')
+  @include('PageBuilder::design.components.entity-field')
 
 </body>
 </html>

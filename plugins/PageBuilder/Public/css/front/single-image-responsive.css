@@ -1,0 +1,21 @@
+/**
+ * PageBuilder 旧版模块 single-image 效果档位样式（批次 4）。
+ *
+ * 仅两个小职责，均为 opt-in（无档位时页面既不加载本文件，也无对应标记）：
+ * 1. .pb-si-columns —— layout=columns 排布：等宽自适应栅格（替代堆叠现状）；
+ * 2. a.pb-si-item   —— hover 档位挂在 <a> 上时链接必须块级，transform 才生效。
+ * 页面是否加载本文件由 home/page blade 按模块内容判定（opt-in 红线）。
+ *
+ * 注：块级化规则的主力在 effects.css（`a[data-pb-hover="lift"/"zoom"]`）——
+ * 效果资产随档位注入，堆叠布局下同样生效；这里保留一份兜底（columns 布局）。
+ */
+
+.image-wrap.pb-si-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+a.pb-si-item {
+  display: block;
+}

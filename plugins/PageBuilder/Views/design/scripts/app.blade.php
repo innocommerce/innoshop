@@ -1,10 +1,17 @@
 <script>
   const urls = {
     panel_api: '{{ route('api.panel.base.index') }}',
-    panel_base: '{{ panel_route('home.index') }}',
+    panel_base: '{{ url(panel_name()) }}',
     panel_upload: '{{ panel_route('upload.images') }}',
     panel_ai: '{{ panel_route('content_ai.generate') }}',
+    {{-- 当前主题静态资源根（public/static/themes/{code}/）：主题注册表里的图片默认值
+         是相对路径 images/...，设计器侧栏预览要用它解析成可访问的绝对 URL --}}
+    theme_asset_base: '{{ asset('static/themes/' . system_setting('theme', 'default')) }}/',
   }
+
+  {{-- 成品区块包清单（插件自有契约，与主题码无关）：成品区块没有主题面板回落，
+       恢复原生实例时必须写入预填内容，否则前台是空白 --}}
+  const pbPackCodes = @json(\Plugin\PageBuilder\Support\SectionPack::CODES);
 
   const lang = {
     hint: '{{ __('PageBuilder::common.hint') }}',
@@ -32,6 +39,25 @@
     home_page: '{{ __('PageBuilder::common.home_page') }}',
     content_module: '{{ __('PageBuilder::common.content_module') }}',
     layout_module: '{{ __('PageBuilder::common.layout_module') }}',
+    theme_sections: '{{ __('PageBuilder::common.theme_sections') }}',
+    theme_section_restore: '{{ __('PageBuilder::common.theme_section_restore') }}',
+    plugin_modules: '{{ __('PageBuilder::common.plugin_modules') }}',
+    section_edit: '{{ __('PageBuilder::common.section_edit') }}',
+    hide_section: '{{ __('PageBuilder::modules.hide_section') }}',
+    show_section: '{{ __('PageBuilder::modules.show_section') }}',
+    invalid_section: '{{ __('PageBuilder::modules.invalid_section') }}',
+    edit_section: '{{ __('PageBuilder::modules.edit_section') }}',
+    pinned_section: '{{ __('PageBuilder::modules.pinned_section') }}',
+    pinned_order_tip: '{{ __('PageBuilder::modules.pinned_order_tip') }}',
+    theme_section_edit: '{{ __('PageBuilder::modules.theme_section_edit') }}',
+    theme_section_content: '{{ __('PageBuilder::modules.theme_section_content') }}',
+    theme_content_managed_by_theme: '{{ __('PageBuilder::modules.theme_content_managed_by_theme') }}',
+    theme_content_location_unknown: '{{ __('PageBuilder::modules.theme_content_location_unknown') }}',
+    go_edit_content: '{{ __('PageBuilder::modules.go_edit_content') }}',
+    theme_fields_hint: '{{ __('PageBuilder::modules.theme_fields_hint') }}',
+    reset_to_theme: '{{ __('PageBuilder::modules.reset_to_theme') }}',
+    confirm_reset_to_theme: '{{ __('PageBuilder::modules.confirm_reset_to_theme') }}',
+    no_editable_fields: '{{ __('PageBuilder::modules.no_editable_fields') }}',
     saved: '{{ __('PageBuilder::common.saved') }}',
     unsaved: '{{ __('PageBuilder::common.unsaved') }}',
     saving: '{{ __('PageBuilder::common.saving') }}',
@@ -122,6 +148,7 @@
     video_title: '{{ __('PageBuilder::editor.video_title') }}',
     video_description: '{{ __('PageBuilder::editor.video_description') }}',
     video_controls: '{{ __('PageBuilder::editor.video_controls') }}',
+    video_autoplay: '{{ __('PageBuilder::editor.video_autoplay') }}',
     loop: '{{ __('PageBuilder::editor.loop') }}',
     muted: '{{ __('PageBuilder::editor.muted') }}',
     show_controls: '{{ __('PageBuilder::editor.show_controls') }}',
@@ -155,6 +182,7 @@
     hide: '{{ __('PageBuilder::editor.hide') }}',
     image_height: '{{ __('PageBuilder::editor.image_height') }}',
     image_height_tip: '{{ __('PageBuilder::editor.image_height_tip') }}',
+    image_height_tip_text_list: '{{ __('PageBuilder::editor.image_height_tip_text_list') }}',
     padding: '{{ __('PageBuilder::editor.padding') }}',
     padding_tip: '{{ __('PageBuilder::editor.padding_tip') }}',
     border_radius: '{{ __('PageBuilder::editor.border_radius') }}',
@@ -177,6 +205,7 @@
     // Editor labels
     module_width: '{{ __('PageBuilder::editor.module_width') }}',
     narrow_screen: '{{ __('PageBuilder::editor.narrow_screen') }}',
+    theme_width: '{{ __('PageBuilder::editor.theme_width') }}',
     wide_screen: '{{ __('PageBuilder::editor.wide_screen') }}',
     full_screen: '{{ __('PageBuilder::editor.full_screen') }}',
     module_title: '{{ __('PageBuilder::editor.module_title') }}',
@@ -186,6 +215,15 @@
     items_3: '{{ __('PageBuilder::editor.items_3') }}',
     items_4: '{{ __('PageBuilder::editor.items_4') }}',
     items_6: '{{ __('PageBuilder::editor.items_6') }}',
+    effect_hover: '{{ __('PageBuilder::editor.effect_hover') }}',
+    hover_none: '{{ __('PageBuilder::editor.hover_none') }}',
+    hover_builtin: '{{ __('PageBuilder::editor.hover_builtin') }}',
+    hover_lift: '{{ __('PageBuilder::editor.hover_lift') }}',
+    hover_zoom: '{{ __('PageBuilder::editor.hover_zoom') }}',
+    hover_color: '{{ __('PageBuilder::editor.hover_color') }}',
+    image_layout: '{{ __('PageBuilder::editor.image_layout') }}',
+    layout_stack: '{{ __('PageBuilder::editor.layout_stack') }}',
+    layout_columns: '{{ __('PageBuilder::editor.layout_columns') }}',
     product_settings: '{{ __('PageBuilder::editor.product_settings') }}',
     search_products: '{{ __('PageBuilder::editor.search_products') }}',
     search_products_placeholder: '{{ __('PageBuilder::editor.search_products_placeholder') }}',
@@ -321,11 +359,38 @@
     item_link_optional: '{{ __('PageBuilder::editor.item_link_optional') }}',
     // Four image plus - additional
     max_4_images_warning: '{{ __('PageBuilder::editor.max_4_images_warning') }}',
+
+    // 多语言字段（locale-field，产品编辑同款交互）——文案复用面板 panel/common 键
+    locale_btn: '{{ __('PageBuilder::modules.locale_btn') }}',
+    all_languages: '{{ __('panel/common.all_languages') }}',
+    panel_locale: '{{ __('panel/common.panel_locale') }}',
+    front_locale: '{{ __('panel/common.front_locale') }}',
+    copy_empty: '{{ __('panel/common.copy_empty') }}',
+    translate_empty: '{{ __('panel/common.translate_empty') }}',
+    translate_row: '{{ __('PageBuilder::modules.locale_translate_row') }}',
+    // 列表字段（list-field）
+    list_field_add: '{{ __('PageBuilder::modules.list_field_add') }}',
+    list_field_item: '{{ __('PageBuilder::modules.list_field_item') }}',
+    list_field_empty: '{{ __('PageBuilder::modules.list_field_empty') }}',
+    list_field_remove: '{{ __('PageBuilder::modules.list_field_remove') }}',
+    list_field_move_up: '{{ __('PageBuilder::modules.list_field_move_up') }}',
+    list_field_move_down: '{{ __('PageBuilder::modules.list_field_move_down') }}',
+    list_field_reference_hint: '{{ __('PageBuilder::modules.list_field_reference_hint') }}',
+    entity_pick_button: '{{ __('PageBuilder::modules.entity_pick_button') }}',
+    entity_empty_hint: '{{ __('PageBuilder::modules.entity_empty_hint') }}',
+    entity_picker_missing: '{{ __('PageBuilder::modules.entity_picker_missing') }}',
+    no_empty_languages: '{{ __('panel/common.no_empty_languages') }}',
+    copied_languages: '{{ __('panel/common.copied_languages') }}',
+    translated_languages: '{{ __('panel/common.translated_languages') }}',
+    translate_error: '{{ __('panel/common.translate_error') }}',
+    front_locale_code: '{{ setting_locale_code() }}',
+    has_translator: {{ has_translator() ? 'true' : 'false' }},
+    translate_url: '{{ panel_route('translations.trans_text') }}',
   }
 
   const $languages = @json(locales());
   const $locale = '{{ locale_code() }}';
-  const $panelBaseUrl = '{{ panel_route('home.index') }}';
+  const $panelBaseUrl = '{{ url(panel_name()) }}';
 
   function debounce(func, wait) {
     let timeout;

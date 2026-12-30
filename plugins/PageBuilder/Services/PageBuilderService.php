@@ -16,6 +16,8 @@ use InnoShop\Common\Repositories\PageRepo;
 use InnoShop\Common\Repositories\SettingRepo;
 use Plugin\PageBuilder\Repositories\DemoRepo;
 use Plugin\PageBuilder\Repositories\ModuleRepo;
+use Plugin\PageBuilder\Support\ThemeLayoutStore;
+use Plugin\PageBuilder\Support\ThemeSectionRegistry;
 use Throwable;
 
 class PageBuilderService
@@ -41,22 +43,172 @@ class PageBuilderService
             $design_settings = $this->getSinglePageSettings($page);
         }
 
+        $themeCode     = $this->activeThemeCode();
+        $orchestration = $this->isOrchestrationMode($page);
+
+        // Single page orchestration: the theme declares its sections in
+        // `setup/page-sections.php`; the designer edits that page's own layout.
+        $pageSlug      = null;
+        $pageSections  = [];
+        $pageLayout    = [];
+        if ($orchestration) {
+            if ($isHomePage) {
+                $pageSections = ThemeSectionRegistry::load($themeCode);
+                $pageLayout   = ThemeLayoutStore::instances($themeCode);
+            } else {
+                $pageSlug     = trim((string) $this->findPage($page)?->slug);
+                $pageSections = ThemeSectionRegistry::loadForPage($themeCode, $pageSlug);
+                $pageLayout   = ThemeLayoutStore::pageInstances($themeCode, $pageSlug);
+            }
+        }
+
         $data = [
             'page'         => $page,
+            'page_slug'    => $pageSlug,
             'is_home_page' => $isHomePage,
             'demo_data'    => DemoRepo::getHomeDemoData(),
             'pages'        => PageRepo::getInstance()->builder(['active' => true])->with('translation')->get(),
             'source'       => [
-                'modules' => ModuleRepo::getModules(),
+                'modules'        => $orchestration
+                    ? self::dedupeModuleLibrary(ModuleRepo::getModules(), $pageSections)
+                    : ModuleRepo::getModules(),
+                'theme_sections' => $pageSections,
+                'theme_code'     => $themeCode,
+                'orchestration'  => $orchestration,
             ],
-            'design_settings' => $design_settings,
+            'design_settings' => array_merge($design_settings, [
+                'layout' => $pageLayout,
+            ]),
         ];
 
         return fire_hook_filter('page_builder.index.data', $data);
     }
 
     /**
+     * Code of the active theme.
+     *
+     * @return string
+     */
+    public function activeThemeCode(): string
+    {
+        return trim((string) system_setting('theme'));
+    }
+
+    /**
+     * Remove module-library entries the theme declares as its own sections (#31).
+     *
+     * 成品区块（SectionPack）#31 起走通用模块库，主题仍可用 pb_pack_section()
+     * 注册同 code 区块做覆写（改标题/图标/字段）。主题注册了 → 画板只在
+     * 「主题区块」组出现（覆写生效）；没注册 → 在模块组出现。同一 code 绝不
+     * 两处重复上架。去重按 code 等值，纯函数，注册表数据说话、不认主题名。
+     *
+     * @param  array  $modules        Module library entries (ModuleRepo::getModules())
+     * @param  array  $themeSections  Theme registry declarations (ThemeSectionRegistry::load())
+     * @return array
+     */
+    public static function dedupeModuleLibrary(array $modules, array $themeSections): array
+    {
+        $declared = [];
+        foreach ($themeSections as $section) {
+            $code = trim((string) ($section['code'] ?? ''));
+            if ($code !== '') {
+                $declared[$code] = true;
+            }
+        }
+
+        return array_values(array_filter($modules, function ($module) use ($declared) {
+            return ! isset($declared[trim((string) ($module['code'] ?? ''))]);
+        }));
+    }
+
+    /**
+     * Whether the page is edited in theme orchestration mode.
+     *
+     * Orchestration is the mode of an adapted theme: the theme owns the home
+     * page design and the builder only arranges its sections. A single page
+     * joins orchestration when the theme declares sections for its slug in
+     * `setup/page-sections.php` — pages that are not declared keep the plain
+     * module designer.
+     *
+     * @param  string|null  $page
+     * @return bool
+     */
+    public function isOrchestrationMode(?string $page = null): bool
+    {
+        $themeCode = $this->activeThemeCode();
+        if ($page === null || $page === 'home') {
+            return ThemeSectionRegistry::exists($themeCode);
+        }
+
+        $slug = $this->resolvePageSlug($page);
+
+        return $slug !== '' && ThemeSectionRegistry::pageExists($themeCode, $slug);
+    }
+
+    /**
+     * Resolve the page identifier (ID or slug) to the page slug.
+     *
+     * @param  string  $page
+     * @return string  Empty string when the page does not exist
+     */
+    public function resolvePageSlug(string $page): string
+    {
+        $pageModel = $this->findPage($page);
+
+        return trim((string) ($pageModel?->slug ?? ''));
+    }
+
+    /**
+     * Save the orchestration layout of the active theme (home page).
+     *
+     * Layouts are isolated per theme code, so switching themes never mixes
+     * the arrangements of two themes.
+     *
+     * @param  array  $instances
+     * @return array
+     * @throws Exception
+     */
+    public function saveThemeLayout(array $instances, ?string $page = null): array
+    {
+        $themeCode = $this->activeThemeCode();
+        if ($themeCode === '') {
+            throw new Exception('No active theme');
+        }
+
+        if ($page !== null && $page !== 'home') {
+            $slug = $this->resolvePageSlug($page);
+            if ($slug === '') {
+                throw new Exception('Page not found');
+            }
+
+            if (! ThemeSectionRegistry::pageExists($themeCode, $slug)) {
+                throw new Exception('Page is not orchestrated by the active theme');
+            }
+
+            ThemeLayoutStore::savePage($themeCode, $slug, $instances);
+
+            return [
+                'theme_code' => $themeCode,
+                'page_slug'  => $slug,
+                'instances'  => ThemeLayoutStore::pageInstances($themeCode, $slug),
+            ];
+        }
+
+        ThemeLayoutStore::save($themeCode, $instances);
+
+        return [
+            'theme_code' => $themeCode,
+            'instances'  => ThemeLayoutStore::instances($themeCode),
+        ];
+    }
+
+    /**
      * Get home page settings
+     *
+     * The demo data is only the initial preview of the editor — it must never
+     * be written to the database here. Persisting it would silently turn the
+     * site into "page builder home" mode just because somebody opened the
+     * designer, and it would replace the theme design with demo content.
      *
      * @return array
      */
@@ -77,8 +229,6 @@ class PageBuilderService
                     ];
                 }, $demo_data),
             ];
-
-            SettingRepo::getInstance()->updatePluginValue('page_builder', 'modules', $design_settings);
         }
 
         return $design_settings;

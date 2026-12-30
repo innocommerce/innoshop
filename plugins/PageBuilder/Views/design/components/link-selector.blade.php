@@ -43,7 +43,7 @@
         <div class="link-text" v-if="isCustomName">
           <div class="module-edit-group edit-group-margin">
             <div class="module-edit-title">@{{ lang.custom_name }}</div>
-            <text-i18n v-model="link.text"></text-i18n>
+            <locale-field v-model="link.text" :label="lang.custom_name"></locale-field>
           </div>
         </div>
         <template v-if="link.type == 'custom'">

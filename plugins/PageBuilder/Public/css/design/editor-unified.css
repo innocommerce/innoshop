@@ -74,7 +74,8 @@
 
 .segmented-btn {
   flex: 1;
-  padding: 10px 12px;
+  min-width: 0;
+  padding: 10px 8px;
   text-align: center;
   font-size: 12px;
   font-weight: 500;
@@ -87,6 +88,8 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .segmented-btn:last-child {

@@ -1,0 +1,8 @@
+.claude/
+.playwright-mcp/
+.phpunit.result.cache
+.docs/
+/.docs/theme-adaptation.md
+/.docs/THEME-CHANGELOG.md
+.dev/
+tools/cache/

@@ -11,6 +11,7 @@ return [
     // Module width settings
     'module_width'  => '模块宽度',
     'narrow_screen' => '窄屏',
+    'theme_width'   => '主题宽度',
     'wide_screen'   => '宽屏',
     'full_screen'   => '全屏',
 
@@ -27,6 +28,17 @@ return [
     'items_3'          => '3个',
     'items_4'          => '4个',
     'items_6'          => '6个',
+
+    // 效果档位（批次 4）：空串 = 无效果（opt-in）
+    'effect_hover'     => '悬停效果',
+    'hover_none'       => '无',
+    'hover_builtin'    => '内建',
+    'hover_lift'       => '上浮',
+    'hover_zoom'       => '放大',
+    'hover_color'      => '变色',
+    'image_layout'     => '图片排布',
+    'layout_stack'     => '堆叠',
+    'layout_columns'   => '栅格',
 
     // Product settings
     'product_settings'            => '商品设置',
@@ -60,7 +72,7 @@ return [
     'enter_keyword_search' => '请输入关键字搜索',
     'search'               => '搜索',
     'enter_link_address'   => '请输入链接地址',
-    'new_window_open'      => '是新窗口打开:',
+    'new_window_open'      => '在新窗口打开:',
     'product_link'         => '商品链接',
     'product_category'     => '商品分类',
     'specific_page'        => '特定页面',

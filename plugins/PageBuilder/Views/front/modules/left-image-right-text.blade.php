@@ -27,7 +27,7 @@
 
 @if($hasImage || request('design'))
 <section class="module-line py-5">
-  <div class="{{ $content['width_class'] ?? 'container' }}">
+  <div class="{{ $content['width_class'] ?? pb_get_width_class($content['width'] ?? 'wide') }}">
     @if($hasImage)
     <div class="row align-items-center">
       @if ($imagePosition === 'left')

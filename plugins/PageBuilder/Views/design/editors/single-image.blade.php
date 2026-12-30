@@ -14,8 +14,14 @@
           >
             @{{ lang.narrow_screen }}
           </div>
-          <div 
-            :class="['segmented-btn', { active: module.width === 'wide' }]" 
+          <div
+            :class="['segmented-btn', { active: module.width === 'theme' }]"
+            @click="setModuleWidth('theme')"
+          >
+            @{{ lang.theme_width }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: module.width === 'wide' }]"
             @click="setModuleWidth('wide')"
           >
             @{{ lang.wide_screen }}
@@ -51,11 +57,59 @@
     <div class="editor-section">
       <div class="section-title">@{{ lang.select_link }}</div>
       <div class="section-content">
-        <link-selector 
-          :hide-types="['catalog', 'static']" 
+        <link-selector
+          :hide-types="['catalog', 'static']"
           v-model="module.images[0].link"
           @change="onChange"
         ></link-selector>
+      </div>
+    </div>
+
+    {{-- 排布方式（批次 4）：空串 = 堆叠现状 --}}
+    <div class="editor-section">
+      <div class="section-title">@{{ lang.image_layout }}</div>
+      <div class="section-content">
+        <div class="segmented-buttons">
+          <div
+            :class="['segmented-btn', { active: (module.layout || '') === '' }]"
+            @click="setModuleField('layout', '')"
+          >
+            @{{ lang.layout_stack }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: module.layout === 'columns' }]"
+            @click="setModuleField('layout', 'columns')"
+          >
+            @{{ lang.layout_columns }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{-- 悬停效果（批次 4）：复用效果层白名单档位 --}}
+    <div class="editor-section">
+      <div class="section-title">@{{ lang.effect_hover }}</div>
+      <div class="section-content">
+        <div class="segmented-buttons">
+          <div
+            :class="['segmented-btn', { active: (module.hover || '') === '' }]"
+            @click="setModuleField('hover', '')"
+          >
+            @{{ lang.hover_none }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: module.hover === 'lift' }]"
+            @click="setModuleField('hover', 'lift')"
+          >
+            @{{ lang.hover_lift }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: module.hover === 'zoom' }]"
+            @click="setModuleField('hover', 'zoom')"
+          >
+            @{{ lang.hover_zoom }}
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -99,6 +153,13 @@
       if (!this.module.width) {
         this.$set(this.module, 'width', 'wide');
       }
+      // 效果档位默认值（批次 4）：空串 = opt-in 红线，存量模块零变化
+      if (!this.module.layout) {
+        this.$set(this.module, 'layout', '');
+      }
+      if (!this.module.hover) {
+        this.$set(this.module, 'hover', '');
+      }
     },
 
     methods: {
@@ -116,6 +177,12 @@
 
       setModuleWidth(width) {
         this.$set(this.module, 'width', width);
+        this.onChange();
+      },
+
+      // 效果档位通用写入（批次 4）
+      setModuleField(field, value) {
+        this.$set(this.module, field, value);
         this.onChange();
       },
 

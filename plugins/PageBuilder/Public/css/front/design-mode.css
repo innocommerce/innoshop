@@ -21,8 +21,13 @@
   position: relative;
 }
 
-/* 模块内部的编辑按钮样式 */
-.module-item.module-item-design .module-edit {
+/* 模块内部的编辑按钮样式
+   .module-edit = 旧模块列表的操作条；.layout-edit = 主题编排实例的操作条。
+   两者结构一致，共用同一套样式。
+   设计模式下操作条常驻显示（本文件只在 ?design=1 时加载，不影响访客）：
+   悬停才出现的操作条让用户不知道区块可以操作，常驻条同时充当区块名牌。 */
+.module-item.module-item-design .module-edit,
+.module-item.module-item-design .layout-edit {
   position: absolute;
   top: 0;
   left: 0;
@@ -32,22 +37,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0;
-  visibility: hidden;
+  opacity: 1;
+  visibility: visible;
   transition: all 0.3s ease;
   background: rgba(139, 92, 246, 0.9);
   backdrop-filter: blur(4px);
   padding: 0 16px;
-  transform: translateY(-100%);
+  transform: translateY(0);
 }
 
-.module-item.module-item-design:hover .module-edit {
+.module-item.module-item-design:hover .module-edit,
+.module-item.module-item-design:hover .layout-edit {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
 }
 
-.module-edit .edit-wrap {
+.module-edit .edit-wrap,
+.layout-edit .edit-wrap {
   display: flex;
   align-items: center;
   gap: 0;
@@ -55,7 +62,8 @@
   padding: 0;
 }
 
-.module-edit .edit-wrap > div {
+.module-edit .edit-wrap > div,
+.layout-edit .edit-wrap > div {
   width: 36px;
   height: 32px;
   display: flex;
@@ -72,24 +80,28 @@
   margin: 0 2px;
 }
 
-.module-edit .edit-wrap > div i {
+.module-edit .edit-wrap > div i,
+.layout-edit .edit-wrap > div i {
   font-size: 14px;
   line-height: 1;
 }
 
-.module-edit .edit-wrap > div:hover {
+.module-edit .edit-wrap > div:hover,
+.layout-edit .edit-wrap > div:hover {
   background: rgba(255, 255, 255, 0.25);
   transform: translateY(-1px);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* 删除按钮特殊样式 */
-.module-edit .edit-wrap > div.delete:hover {
+.module-edit .edit-wrap > div.delete:hover,
+.layout-edit .edit-wrap > div.delete:hover {
   background: rgba(220, 53, 69, 0.8);
 }
 
 /* 添加工具提示 */
-.module-edit .edit-wrap > div::after {
+.module-edit .edit-wrap > div::after,
+.layout-edit .edit-wrap > div::after {
   content: attr(title);
   position: absolute;
   bottom: -25px;
@@ -107,7 +119,8 @@
   z-index: 10000;
 }
 
-.module-edit .edit-wrap > div:hover::after {
+.module-edit .edit-wrap > div:hover::after,
+.layout-edit .edit-wrap > div:hover::after {
   opacity: 1;
   visibility: visible;
 }
@@ -440,6 +453,100 @@
   font-size: 13px;
   color: #856404;
   line-height: 1.5;
+}
+
+/* 编排实例：隐藏（虚化可见，可恢复） */
+.layout-item.layout-item-hidden {
+  opacity: 0.45;
+}
+
+/* 编排实例：失效（主题升级改名后留下的实例，不渲染内容） */
+.layout-item-invalid-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 120px;
+  padding: 30px 20px;
+  color: #dc3545;
+  background: rgba(220, 53, 69, 0.06);
+  border: 1px dashed #dc3545;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.layout-item-invalid-box i {
+  font-size: 24px;
+  opacity: 0.6;
+}
+
+.layout-item-invalid-box code {
+  font-size: 12px;
+  color: #999;
+  background: transparent;
+}
+
+/* 编排实例操作条上的区块名 */
+.layout-edit .layout-item-name {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+  font-size: 13px;
+  margin-right: 12px;
+  line-height: 32px;
+}
+
+/* 编排实例操作条上的「已自定义」角标（原生区块在设计器里改过内容） */
+.layout-edit .layout-item-flag {
+  padding: 1px 8px;
+  font-size: 11px;
+  line-height: 18px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  white-space: nowrap;
+  margin-right: 4px;
+}
+
+/* 主题置顶区块的标识（代替上移/下移按钮，不可点） */
+.layout-edit .edit-wrap > div.pin-flag,
+.module-edit .edit-wrap > div.pin-flag {
+  cursor: default;
+}
+
+.layout-edit .edit-wrap > div.pin-flag:hover,
+.module-edit .edit-wrap > div.pin-flag:hover {
+  background: transparent;
+  transform: none;
+  box-shadow: none;
+}
+
+/* 模块库中主题区块的角标（设计器侧栏） */
+.module-list {
+  position: relative;
+}
+
+.module-origin-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 6px;
+  font-size: 10px;
+  line-height: 14px;
+  color: #fff;
+  background: #8b5cf6;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+/* 库里已被删除的原生主题区块：「已删除·点击恢复」角标 */
+.module-origin-badge--restore {
+  background: #e6a23c;
 }
 
 /* 响应式设计 */

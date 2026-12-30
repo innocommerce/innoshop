@@ -51,7 +51,7 @@
         </div>
       </div>
       
-      <div class="nav-item me-2">
+      <div class="nav-item me-2" v-if="currentPage === 'home'">
         <button class="btn btn-outline-secondary action-btn" @click="importDemoData" :title="lang.import_demo + lang.data">
           <i class="el-icon-download"></i>
           <span class="d-none d-md-inline">@{{ lang.import_demo }}</span>

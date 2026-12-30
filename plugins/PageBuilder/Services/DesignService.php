@@ -17,6 +17,9 @@ use InnoShop\Common\Repositories\BrandRepo;
 use InnoShop\Common\Repositories\PageRepo;
 use InnoShop\Common\Repositories\ProductRepo;
 use InnoShop\Common\Resources\BrandSimple;
+use InnoShop\Common\Resources\ProductSimple;
+use InnoShop\Common\Services\StorageService;
+use Plugin\PageBuilder\Support\SectionPack;
 
 class DesignService
 {
@@ -77,6 +80,10 @@ class DesignService
             if (method_exists($this, $handlerMethod)) {
                 $content = $this->$handlerMethod($content);
             }
+        } elseif (SectionPack::has($moduleCode)) {
+            // 外部注册口的成品区块：code 是动态的，不在静态 map 里，
+            // 按声明识别后走同一通用 handler（与内置 9 区块同待遇，#31）。
+            $content = $this->handlePackSection($content);
         }
 
         $content                = $this->normalizeMultilingualFields($content);
@@ -88,34 +95,186 @@ class DesignService
     /**
      * Get module handler method mapping
      *
+     * 键 = 模块 code。两类键都要在：
+     *   · **规范 code**（ModuleRepo 里的 code，如 left-image-right-text / video /
+     *     card-slider）—— 少了它，那个模块的图片不会过 image_origin()
+     *     （相对路径 → 前台裂图）、商品数据不会刷新；
+     *   · **旧模块名**（image401 / rich_text / brand / tab_product …）——
+     *     存量数据里可能还是旧 code，留着做向后兼容，别删。
+     *
+     * 规范 code 里唯一不需要 handler 的是 rich-text：它的视图直接渲染
+     * $content["content"]，多语言归一化已在 normalizeMultilingualFields() 里完成。
+     * （契约有单测守着：Tests/Unit/ModuleHandlerMapTest.php）
+     *
      * @return array
      */
     private function getModuleHandlerMap(): array
     {
-        return [
-            'slideshow'         => 'handleSlideShow',
+        $map = [
+            // ===== 规范 code（ModuleRepo）=====
+            'slideshow'              => 'handleSlideShow',
+            'single-image'           => 'handleImage401',
+            'four-image'             => 'handleImage401',
+            'four-image-plus'        => 'handleImage401',
+            'multi-row-images'       => 'handleImage401',
+            'left-image-right-text'  => 'handleLeftImageRightText',
+            'image-text-list'        => 'handleImageTextList',
+            'brands'                 => 'handleBrands',
+            'card-slider'            => 'handleCardSlider',
+            'custom-products'        => 'handleProducts',
+            'category-products'      => 'handleCategoryProducts',
+            'brand-products'         => 'handleBrandProducts',
+            'latest-products'        => 'handleLatest',
+            'video'                  => 'handleVideo',
+            'article'                => 'handleArticle',
+
+            // ===== 旧模块名（存量数据兼容，勿删）=====
             'image401'          => 'handleImage401',
             'image402'          => 'handleImage401',
-            'single-image'      => 'handleImage401',
-            'four-image'        => 'handleImage401',
-            'four-image-plus'   => 'handleImage401',
-            'multi-row-images'  => 'handleImage401',
             'image200'          => 'handleImage401',
             'image300'          => 'handleImage401',
             'image301'          => 'handleImage401',
             'brand'             => 'handleBrand',
-            'image-text-list'   => 'handleImageTextList',
-            'brands'            => 'handleBrands',
             'tab_product'       => 'handleTabProducts',
-            'custom-products'   => 'handleProducts',
-            'category-products' => 'handleCategoryProducts',
-            'brand-products'    => 'handleBrandProducts',
-            'latest-products'   => 'handleLatest',
             'icons'             => 'handleIcons',
             'rich_text'         => 'handleRichText',
             'page'              => 'handlePage',
-            'article'           => 'handleArticle',
         ];
+
+        // ===== 成品区块（SectionPack，#31）=====
+        // 静态内容 + 少量图片字段（before/after/background/行内 image/avatar），
+        // 走通用 handlePackSection：图片「能解析就解析、解析不出保留原值」。
+        // 外部注册口（page_builder.section_pack）的区块 code 是动态的，
+        // 在 handleModuleContent 里按 SectionPack::has() 同样接入。
+        foreach (SectionPack::CODES as $packCode) {
+            $map[$packCode] = 'handlePackSection';
+        }
+
+        return $map;
+    }
+
+    /**
+     * Handle a pack section module (built-in or externally registered).
+     *
+     * 成品区块内容静态、服务端渲染，无商品/幻灯片之类的数据刷新需求；
+     * 这里只做图片路径解析（与 ThemeContentResolver 的 image 字段处理同语义）：
+     * 顶层 before_image / after_image / background / image + 任意列表行里的
+     * image / avatar。解析规则同 resolveModuleImage（#24 口径）：
+     * 能解析就解析成 URL，解析不出保留原值，绝不编占位图。
+     *
+     * @param  array  $content
+     * @return array
+     */
+    private function handlePackSection(array $content): array
+    {
+        foreach (['before_image', 'after_image', 'background', 'image'] as $key) {
+            if (isset($content[$key]) && is_string($content[$key]) && $content[$key] !== '') {
+                $content[$key] = $this->resolveModuleImage($content[$key]);
+            }
+        }
+
+        // 列表行里的 image / avatar（不认声明——图片字段名通用，猜测零风险：
+        // 不是图片路径的值 resolveModuleImage 原样保留）
+        foreach ($content as $key => $value) {
+            if (! is_array($value) || ! $this->isNumericArray($value)) {
+                continue;
+            }
+
+            foreach ($value as $index => $item) {
+                if (! is_array($item)) {
+                    continue;
+                }
+
+                foreach (['image', 'avatar'] as $imageKey) {
+                    if (isset($item[$imageKey]) && is_string($item[$imageKey]) && $item[$imageKey] !== '') {
+                        $content[$key][$index][$imageKey] = $this->resolveModuleImage($item[$imageKey]);
+                    }
+                }
+            }
+        }
+
+        // 多语言归一化认**字段声明**，不猜：声明里 locale-text / locale-textarea
+        // 是权威词表（顶层字段 + list 的 item_fields），列表行 routes.label /
+        // stats.value 这些不在 legacy topFields 词表里，漏归一就是视图
+        // trim((string)…) 的 Array-to-string 500（2026-12-16 单页预览实测）。
+        // 按「值形状猜 locale map」不可靠（测试库 locales() 为空、link 对象易误判），
+        // 声明驱动零猜测：外部注册口的区块同样带 fields 声明。
+        $code = (string) ($content['module_code'] ?? '');
+        if ($code !== '' && SectionPack::has($code)) {
+            $content = $this->normalizePackLocaleFields($content, SectionPack::section($code)['fields'] ?? []);
+        }
+
+        return $content;
+    }
+
+    /**
+     * Normalize declared locale fields (top level and list item_fields) into
+     * strings, using the module's fields declaration as the source of truth.
+     *
+     * @param  array  $content
+     * @param  array  $fields  SectionPack::section($code)['fields']
+     * @return array
+     */
+    private function normalizePackLocaleFields(array $content, array $fields): array
+    {
+        foreach ($fields as $field) {
+            $name = (string) ($field['name'] ?? '');
+            $type = (string) ($field['type'] ?? '');
+
+            if ($name === '' || ! isset($content[$name])) {
+                continue;
+            }
+
+            if (in_array($type, ['locale-text', 'locale-textarea'], true)) {
+                if (is_array($content[$name])) {
+                    $content[$name] = $this->getMultilingualValue($content[$name]);
+                }
+
+                continue;
+            }
+
+            if ($type === 'list' && is_array($content[$name])) {
+                $content[$name] = $this->normalizePackListItems($content[$name], $field['item_fields'] ?? []);
+            }
+        }
+
+        return $content;
+    }
+
+    /**
+     * Normalize declared locale sub-fields inside each list item.
+     *
+     * @param  array  $items
+     * @param  array  $itemFields
+     * @return array
+     */
+    private function normalizePackListItems(array $items, array $itemFields): array
+    {
+        $localeNames = [];
+        foreach ($itemFields as $itemField) {
+            if (in_array($itemField['type'] ?? '', ['locale-text', 'locale-textarea'], true)
+                && ($itemField['name'] ?? '') !== '') {
+                $localeNames[] = $itemField['name'];
+            }
+        }
+
+        if ($localeNames === []) {
+            return $items;
+        }
+
+        foreach ($items as $index => $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            foreach ($localeNames as $name) {
+                if (isset($item[$name]) && is_array($item[$name])) {
+                    $items[$index][$name] = $this->getMultilingualValue($item[$name]);
+                }
+            }
+        }
+
+        return $items;
     }
 
     /**
@@ -143,6 +302,11 @@ class DesignService
     /**
      * Get multilingual field value
      *
+     * 回落规则（#33）：当前语种 → 前台语种 → 任一有值语种，
+     * 与主题区块路径（ThemeContentResolver::localized）保持一致。
+     * 关键点：**空串不算值** —— 通用字段编辑器把未填写的语种存成空串，
+     * 若空串直接命中回落链（`??` 只跳过 null），换个语种看前台就是空白。
+     *
      * @param  mixed  $value
      * @return string
      */
@@ -152,7 +316,20 @@ class DesignService
             $locale      = locale_code();
             $frontLocale = front_locale_code();
 
-            return $value[$locale] ?? ($value[$frontLocale] ?? ($value[array_key_first($value)] ?? ''));
+            foreach ([$locale, $frontLocale] as $code) {
+                if ($code !== '' && $this->isFilledValue($value[$code] ?? null)) {
+                    return (string) $value[$code];
+                }
+            }
+
+            // 与键顺序无关：任一有值语种即可。
+            foreach ($value as $item) {
+                if ($this->isFilledValue($item)) {
+                    return (string) $item;
+                }
+            }
+
+            return '';
         }
 
         if (! is_string($value) && ! is_object($value)) {
@@ -160,6 +337,29 @@ class DesignService
         }
 
         return $value;
+    }
+
+    /**
+     * Whether a multilingual value counts as filled (an empty string is NOT filled).
+     *
+     * Only scalars are treated as values: an array here means the field was
+     * never a locale map, and casting it to a string would raise
+     * "Array to string conversion".
+     *
+     * @param  mixed  $value
+     * @return bool
+     */
+    private function isFilledValue($value): bool
+    {
+        if (is_bool($value) || $value === null) {
+            return false;
+        }
+
+        if (! is_scalar($value)) {
+            return false;
+        }
+
+        return trim((string) $value) !== '';
     }
 
     /**
@@ -347,6 +547,195 @@ class DesignService
         $content['full']   = $content['full'] ?? false;
 
         return $content;
+    }
+
+    /**
+     * Handle left image right text module
+     *
+     * 这个模块的图是**顶层单图**（$content["image"]），不是 images[] 数组，
+     * 所以不能复用 handleImages()。少了这个 handler，图不会过解析
+     * → 前台 <img src="images/…"> 是相对路径 → 裂图。
+     *
+     * @param  array  $content
+     * @return array
+     */
+    private function handleLeftImageRightText(array $content): array
+    {
+        $image = $this->pickLocalizedPath($content['image'] ?? '');
+
+        // 空图保持空：视图靠它决定走「有图」还是「无图占位」分支
+        $content['image'] = $this->resolveModuleImage($image);
+
+        return $content;
+    }
+
+    /**
+     * Handle video module
+     *
+     * 视频封面（$content["coverImage"]）同 left-image-right-text：顶层单图，
+     * 不过解析就是相对路径 → 封面裂图。
+     *
+     * @param  array  $content
+     * @return array
+     */
+    private function handleVideo(array $content): array
+    {
+        $cover = $this->pickLocalizedPath($content['coverImage'] ?? '');
+
+        $content['coverImage'] = $this->resolveModuleImage($cover);
+
+        return $content;
+    }
+
+    /**
+     * 把模块里的图片路径解析成可直接用的 URL。
+     *
+     * 与核心 image_origin() 的区别只有一处，而且是关键的一处：
+     *
+     *   image_origin() 解析不出本地文件时**兜底成占位图**（asset('images/placeholder.png')），
+     *   原始路径就此丢失 —— 谁都救不回来（主题的 service.design.module.content
+     *   过滤器拿到的是占位图 URL，不是原始路径）。
+     *
+     * 本方法的做法是「能解析就解析，解析不出就**保留原值**」：
+     *   · 空 → ''（视图据此走「无图」分支，而不是塞一张占位图）；
+     *   · 已经是 URL（http/https///data:）→ 原样；
+     *   · media:// 引用、storage/ 与 static/ 前缀、public 下真实存在的文件
+     *     → image_origin()（站点自己能解析的，插件替它解析掉）；
+     *   · 其余（多半是主题自有资源 themes/{code}/public/…）→ **保留原值**，
+     *     交给主题的过滤器或前端去解析 —— 插件不该替别人编一个假的。
+     *
+     * @param  string  $path
+     * @return string
+     */
+    private function resolveModuleImage(string $path): string
+    {
+        $path = trim($path);
+
+        if ($path === '') {
+            return '';
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')
+            || str_starts_with($path, '//') || str_starts_with($path, 'data:')) {
+            return $path;
+        }
+
+        if (str_starts_with($path, 'media://') || str_starts_with($path, 'storage/')
+            || str_starts_with($path, 'static/')) {
+            return image_origin($path);
+        }
+
+        if (file_exists(public_path($path))) {
+            return image_origin($path);
+        }
+
+        // 云存储驱动下本地可能没有副本，交给 storage_url 决定
+        if (StorageService::getInstance()->isCloudDriver()) {
+            return image_origin($path);
+        }
+
+        return $path;
+    }
+
+    /**
+     * Handle card slider module
+     *
+     * 设计器把选中的商品**整份**存进 module_data（含下单时的价格 / 图片），
+     * 商品改价或换图后前台还是旧数据。这里在渲染期按 id 回库刷新一次，
+     * 与其它商品模块（custom-products / latest-products …）的行为对齐。
+     *
+     * 刷新失败（商品被删 / SKU 异常 / 库不可用）时保持原样 —— 前台宁可显示
+     * 旧数据，也不要整页 500。
+     *
+     * @param  array  $content
+     * @return array
+     */
+    private function handleCardSlider(array $content): array
+    {
+        $screens = $content['screens'] ?? [];
+        if (! is_array($screens)) {
+            return $content;
+        }
+
+        foreach ($screens as $index => $screen) {
+            $products = $screen['products'] ?? [];
+            if (! is_array($products) || $products === []) {
+                continue;
+            }
+
+            $ids = $this->extractIds($products);
+            if ($ids === []) {
+                continue;
+            }
+
+            try {
+                $fresh = ProductSimple::collection(
+                    ProductRepo::getInstance()->getListByProductIDs($ids)
+                )->resolve();
+            } catch (\Throwable $e) {
+                continue;
+            }
+
+            $byId = [];
+            foreach ($fresh as $item) {
+                $byId[(int) ($item['id'] ?? 0)] = $item;
+            }
+
+            $merged = [];
+            foreach ($products as $product) {
+                $id = (int) ($product['id'] ?? 0);
+                if (isset($byId[$id])) {
+                    // 存的数据打底，库里最新的覆盖（图片 / 价格 / 名称刷新）
+                    $merged[] = array_merge($product, $byId[$id]);
+                }
+            }
+
+            if ($merged !== []) {
+                $content['screens'][$index]['products'] = $merged;
+            }
+        }
+
+        return $content;
+    }
+
+    /**
+     * 取多语言图片里的当前语种值。
+     *
+     * 字段可能是：
+     *   · 字符串            → 原样返回；
+     *   · 数组（按语种）   → 当前语种 → 前台语种 → 第一个非空值；
+     *   · 空 / 其它类型     → 空串。
+     *
+     * @param  mixed  $value
+     * @return string
+     */
+    private function pickLocalizedPath(mixed $value): string
+    {
+        if (is_string($value)) {
+            return trim($value);
+        }
+
+        if (! is_array($value) || $this->isNumericArray($value)) {
+            return '';
+        }
+
+        $locale      = locale_code();
+        $frontLocale = front_locale_code();
+
+        foreach ([$locale, $frontLocale] as $key) {
+            $candidate = $value[$key] ?? null;
+            if (is_string($candidate) && trim($candidate) !== '') {
+                return trim($candidate);
+            }
+        }
+
+        foreach ($value as $candidate) {
+            if (is_string($candidate) && trim($candidate) !== '') {
+                return trim($candidate);
+            }
+        }
+
+        return '';
     }
 
     /**

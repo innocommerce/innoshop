@@ -15,58 +15,90 @@
   } else {
     $resolvedCoverImage = is_string($coverRaw) ? $coverRaw : '';
   }
+
+  // 模块宽度：
+  //   narrow / wide / full —— 视频本身不适合铺满整行，沿用这个模块自己的像素值；
+  //   theme —— 用主题声明的内容容器类，宽度和左右留白与主题区块完全对齐。
+  // 注意：原来写的是 `$content['width'] ?? 'wide' === 'narrow' ? ...`，PHP 里 ?? 优先级
+  // 比 === 低，整段会被解析成「只要 width 有值就是 800px」，narrow/wide/full 实际不生效。
+  $videoWidth = $content['width'] ?? 'wide';
+  if ($videoWidth === 'theme') {
+    $videoContainerClass = pb_get_width_class('theme');
+    $videoContainerStyle = 'margin: 0 auto;';
+  } else {
+    $videoContainerClass = '';
+    $videoContainerStyle = 'width: ' . ($videoWidth === 'narrow' ? '800px' : ($videoWidth === 'full' ? '100%' : '1200px')) . '; margin: 0 auto;';
+  }
+
+  // 可选键兜底（#15 附带修复）：
+  // 这些键在存量内容 / 手改 JSON 里可能**整个不存在** —— 原先硬取键
+  // （$content['autoplay']）会抛 "Undefined array key" → Laravel 转
+  // ErrorException → 前台 500。缺键一律按默认值处理（默认值与 ModuleRepo
+  // 的默认内容一致），键存在时行为逐字节不变。
+  $videoType     = (string) ($content['videoType'] ?? '');
+  $videoUrl      = (string) ($content['videoUrl'] ?? '');
+  $videoAutoplay = (bool) ($content['autoplay'] ?? false);
+  $videoLoop     = (bool) ($content['loop'] ?? false);
+  $videoMuted    = (bool) ($content['muted'] ?? false);
+  $videoControls = (bool) ($content['controls'] ?? true);
+
+  // 标题 / 描述：多语言取值（当前语种 → 原值），缺键或非标量一律空串。
+  $videoTitle = $content['title'][$locale] ?? $content['title'] ?? '';
+  $videoTitle = is_array($videoTitle) ? '' : (string) $videoTitle;
+  $videoDescription = $content['description'][$locale] ?? $content['description'] ?? '';
+  $videoDescription = is_array($videoDescription) ? '' : (string) $videoDescription;
 @endphp
-<div id="module-{{ $module_id }}" class="module-item module-video">
+<div class="module-item module-video">
   <div class="module-content">
-    <div class="video-container" style="width: {{ $content['width'] ?? 'wide' === 'narrow' ? '800px' : ($content['width'] === 'full' ? '100%' : '1200px') }}; margin: 0 auto;">
+    <div class="video-container {{ $videoContainerClass }}" style="{{ $videoContainerStyle }}">
       
       {{-- 模块标题 --}}
-      @if(!empty($content['title'][$locale] ?? $content['title']))
+      @if(!empty($videoTitle))
         <div class="video-header">
-          <h2 class="video-title">{{ $content['title'][$locale] ?? $content['title'] }}</h2>
-          @if(!empty($content['description'][$locale] ?? $content['description']))
-            <p class="video-description">{{ $content['description'][$locale] ?? $content['description'] }}</p>
+          <h2 class="video-title">{{ $videoTitle }}</h2>
+          @if(!empty($videoDescription))
+            <p class="video-description">{{ $videoDescription }}</p>
           @endif
         </div>
       @endif
 
       {{-- 视频播放器 --}}
       <div class="video-player-wrapper">
-        @if($content['videoType'] === 'local' && !empty($content['videoUrl']))
+        @if($videoType === 'local' && !empty($videoUrl))
           {{-- 本地视频 --}}
           <video 
             class="video-player"
-            @if($content['autoplay']) autoplay @endif
-            @if($content['loop']) loop @endif
-            @if($content['muted']) muted @endif
-            @if($content['controls']) controls @endif
+            @if($videoAutoplay) autoplay @endif
+            @if($videoLoop) loop @endif
+            @if($videoMuted) muted @endif
+            @if($videoControls) controls @endif
             preload="metadata"
             style="width: 100%; height: auto; border-radius: 8px;"
           >
-            <source src="{{ $content['videoUrl'] }}" type="video/mp4">
-            <source src="{{ $content['videoUrl'] }}" type="video/webm">
-            <source src="{{ $content['videoUrl'] }}" type="video/ogg">
+            <source src="{{ $videoUrl }}" type="video/mp4">
+            <source src="{{ $videoUrl }}" type="video/webm">
+            <source src="{{ $videoUrl }}" type="video/ogg">
             {{ __('PageBuilder::common.browser_not_support_video') }}
           </video>
           
-        @elseif($content['videoType'] === 'youtube' && !empty($content['videoUrl']))
+        @elseif($videoType === 'youtube' && !empty($videoUrl))
           {{-- YouTube视频 --}}
           @php
             $youtubeId = '';
-            if (preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/', $content['videoUrl'], $matches)) {
+            if (preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/', $videoUrl, $matches)) {
               $youtubeId = $matches[1];
             }
           @endphp
           @if($youtubeId)
             @php
               $youtubeParams = [];
-              if ($content['autoplay']) $youtubeParams[] = 'autoplay=1';
-              if ($content['muted']) $youtubeParams[] = 'mute=1';
-              if ($content['loop']) {
+              if ($videoAutoplay) $youtubeParams[] = 'autoplay=1';
+              if ($videoMuted) $youtubeParams[] = 'mute=1';
+              if ($videoLoop) {
                 $youtubeParams[] = 'loop=1';
                 $youtubeParams[] = 'playlist=' . $youtubeId;
               }
-              if (!$content['controls']) $youtubeParams[] = 'controls=0';
+              if (!$videoControls) $youtubeParams[] = 'controls=0';
               $youtubeQuery = !empty($youtubeParams) ? '?' . implode('&', $youtubeParams) : '';
             @endphp
             <div class="youtube-container" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px;">
@@ -82,21 +114,21 @@
             </div>
           @endif
           
-        @elseif($content['videoType'] === 'vimeo' && !empty($content['videoUrl']))
+        @elseif($videoType === 'vimeo' && !empty($videoUrl))
           {{-- Vimeo视频 --}}
           @php
             $vimeoId = '';
-            if (preg_match('/vimeo\.com\/(\d+)/', $content['videoUrl'], $matches)) {
+            if (preg_match('/vimeo\.com\/(\d+)/', $videoUrl, $matches)) {
               $vimeoId = $matches[1];
             }
           @endphp
           @if($vimeoId)
             @php
               $vimeoParams = [];
-              if ($content['autoplay']) $vimeoParams[] = 'autoplay=1';
-              if ($content['loop']) $vimeoParams[] = 'loop=1';
-              if ($content['muted']) $vimeoParams[] = 'muted=1';
-              if (!$content['controls']) $vimeoParams[] = 'controls=0';
+              if ($videoAutoplay) $vimeoParams[] = 'autoplay=1';
+              if ($videoLoop) $vimeoParams[] = 'loop=1';
+              if ($videoMuted) $vimeoParams[] = 'muted=1';
+              if (!$videoControls) $vimeoParams[] = 'controls=0';
               $vimeoQuery = !empty($vimeoParams) ? '?' . implode('&', $vimeoParams) : '';
             @endphp
             <div class="vimeo-container" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px;">

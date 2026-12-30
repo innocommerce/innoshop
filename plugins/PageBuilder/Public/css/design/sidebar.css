@@ -4,7 +4,7 @@
  */
 
 .sidebar-edit-wrap {
-  width: 320px;
+  width: 360px; /* 320 → 360：列表子行里嵌多语言字段（国旗收进按钮后）输入框仍被裁，加宽一档 */
   background-color: #fff;
   border-right: 1px solid var(--border-color);
   position: relative;
@@ -14,7 +14,7 @@
 }
 
 .sidebar-edit-wrap.v-hide {
-  margin-left: -320px;
+  margin-left: -360px;
 }
 
 .sidebar-edit-wrap .switch-design {

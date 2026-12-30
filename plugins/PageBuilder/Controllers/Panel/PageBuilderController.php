@@ -15,6 +15,10 @@ use Illuminate\Http\Request;
 use InnoShop\Panel\Controllers\BaseController;
 use Plugin\PageBuilder\Services\DesignService;
 use Plugin\PageBuilder\Services\PageBuilderService;
+use Plugin\PageBuilder\Support\ThemeEntityProvider;
+use Plugin\PageBuilder\Support\ThemeLayoutResolver;
+use Plugin\PageBuilder\Support\ThemeLayoutStore;
+use Plugin\PageBuilder\Support\ThemeSectionRegistry;
 
 class PageBuilderController extends BaseController
 {
@@ -104,6 +108,134 @@ class PageBuilderController extends BaseController
         } catch (Exception $e) {
             return json_fail($e->getMessage());
         }
+    }
+
+    /**
+     * Save the orchestration layout of the active theme
+     *
+     * @param  Request      $request
+     * @param  string|null  $page  Page identifier, null means home page
+     * @return JsonResponse
+     */
+    public function updateLayout(Request $request, ?string $page = null): JsonResponse
+    {
+        try {
+            $result = $this->pageBuilderService->saveThemeLayout($request->input('instances', []), $page);
+
+            return json_success(trans('PageBuilder::common.saved_successfully'), $result);
+        } catch (Exception $e) {
+            return json_fail($e->getMessage());
+        }
+    }
+
+    /**
+     * Preview a single orchestration instance
+     *
+     * Renders the blade view of a theme section (or of a plugin module) the
+     * same way the front page does, so the designer can drop the instance
+     * into the canvas right away.
+     *
+     * @param  Request      $request
+     * @param  string|null  $page  Page identifier, null means home page
+     * @return string
+     */
+    public function previewLayoutInstance(Request $request, ?string $page = null): string
+    {
+        $code       = (string) $request->input('code', '');
+        $origin     = (string) $request->input('origin', 'theme');
+        $instanceId = (string) $request->input('instance_id', '');
+        $content    = $request->input('content', []);
+        $content    = is_array($content) ? $content : [];
+
+        $pageSlug = null;
+        if ($page !== null && $page !== 'home') {
+            $pageSlug = $this->pageBuilderService->resolvePageSlug($page);
+            if ($pageSlug === '') {
+                abort(404, 'Page not found');
+            }
+        }
+
+        $instance = [
+            'id'        => $instanceId,
+            'code'      => $code,
+            'origin'    => $origin === 'plugin' ? 'plugin' : 'theme',
+            'visible'   => true,
+            'content'   => $content,
+            'name'      => (string) $request->input('name', ''),
+            // The view path is rendered with @include() — it may only point
+            // into the plugin module library.
+            'view_path' => ThemeLayoutStore::sanitizeViewPath($request->input('view_path', '')),
+        ];
+
+        // The designer previews what a visitor sees, so the content is
+        // resolved with the front locale — not with the admin locale.
+        $item = ThemeLayoutResolver::buildItem($instance, null, front_locale_code(), $pageSlug);
+        if ($item === null) {
+            abort(404, 'Section not found');
+        }
+
+        // AJAX fragment insertion bypasses the layout's @stack('header'): surface
+        // assets pushed by the section view (e.g. external section-pack CSS) into
+        // the returned fragment so the canvas gets them without a full reload.
+        // Collected inside the render callback, before Laravel flushes view state.
+        return view('PageBuilder::front.partials.layout-section', ['item' => $item])
+            ->render(function ($view, $html) {
+                $factory = app('view');
+                $pushed  = (string) $factory->yieldPushContent('header')
+                    . (string) $factory->yieldPushContent('footer');
+
+                return (string) $html.($pushed !== '' ? "\n".$pushed : '');
+            });
+    }
+
+    /**
+     * Batch-resolve entity display info for the designer editors.
+     *
+     * The entity field stores plain ids; the editor needs name/image to show
+     * what is selected. Ids are sanitized to positive ints, the type must be
+     * one of the registry's entity types. Read-only — never writes.
+     *
+     * @param  Request  $request
+     * @return JsonResponse
+     */
+    public function entityNames(Request $request): JsonResponse
+    {
+        $type = trim((string) $request->get('type', ''));
+        if (! in_array($type, ThemeSectionRegistry::ENTITY_TYPES, true)) {
+            return json_fail('Unknown entity type');
+        }
+
+        $rawIds = is_array($request->get('ids')) ? $request->get('ids') : explode(',', (string) $request->get('ids', ''));
+        $ids    = [];
+        foreach ($rawIds as $rawId) {
+            $id = (int) $rawId;
+            if ($id > 0 && ! in_array($id, $ids, true)) {
+                $ids[] = $id;
+            }
+            // 编辑器一次回显的条目有上限：超出直接截断，防滥用
+            if (count($ids) >= 200) {
+                break;
+            }
+        }
+
+        $rows = ThemeEntityProvider::resolve($type, $ids, front_locale_code());
+
+        return json_success('', ['data' => $rows]);
+    }
+
+    /**
+     * The picker page loaded inside the designer's hidden iframe.
+     *
+     * Runs its own Vue 3 stack (local vendor builds + the panel bundle, the
+     * theme-proven combination) so the official entity picker dialog works
+     * next to the Vue 2 designer without polluting its globals. Selections
+     * travel back via postMessage.
+     *
+     * @return mixed
+     */
+    public function entityPicker()
+    {
+        return view('PageBuilder::design.entity-picker');
     }
 
     /**

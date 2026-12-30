@@ -1,0 +1,799 @@
+/**
+ * PageBuilder 成品区块包样式（批次 3）—— 全主题共享，opt-in。
+ *
+ * 区块清单与注册表声明模板见 docs/theme-adaptation.md §10.7。
+ * 红线：颜色/字体经 CSS 变量继承主题令牌（未设时给中性默认值）；
+ * prefers-reduced-motion 降级；触屏不粘滞；类名全部 pb- 前缀不污染主题。
+ *
+ * 主题可调令牌：
+ *   --pb-pack-accent   区块包强调色（默认 inherit → 跟随主题正文字色）
+ *   --pb-pack-bg       区块底色（默认 transparent → 跟随主题页面底色）
+ *   --pb-pack-fg       区块文字色（默认 inherit）
+ */
+
+.pb-pack {
+  padding: 60px 0;
+  background: var(--pb-pack-bg, transparent);
+  color: var(--pb-pack-fg, inherit);
+}
+
+.pb-pack .container {
+  color: inherit;
+}
+
+.pb-pack h2 {
+  color: inherit;
+}
+
+/* ---- pb-logo-marquee：logo 墙无缝跑马灯（web-effects 010）---- */
+
+.pb-logo-marquee .pb-mq-title {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.pb-logo-marquee .pb-mq-viewport {
+  overflow: hidden;
+  /* 边缘渐隐（mask 兼容旧浏览器时退化为直边，不影响功能） */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.pb-logo-marquee .pb-mq-track {
+  display: flex;
+  align-items: center;
+  gap: 56px;
+  width: max-content;
+  animation: pb-mq-scroll 40s linear infinite;
+}
+
+.pb-logo-marquee .pb-mq-viewport:hover .pb-mq-track {
+  animation-play-state: paused;
+}
+
+.pb-logo-marquee .pb-mq-item {
+  margin: 0;
+  text-align: center;
+}
+
+.pb-logo-marquee .pb-mq-item img {
+  height: 64px;
+  width: auto;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.65;
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
+.pb-logo-marquee .pb-mq-item:hover img {
+  filter: none;
+  opacity: 1;
+}
+
+.pb-logo-marquee .pb-mq-name {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  opacity: 0.7;
+}
+
+@keyframes pb-mq-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ---- pb-stats-band：统计数字带（countup 内建）---- */
+
+.pb-stats-band .pb-stat-title {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.pb-stats-band .pb-stat-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px 64px;
+  margin: 0;
+}
+
+.pb-stats-band .pb-stat {
+  text-align: center;
+  min-width: 140px;
+}
+
+.pb-stats-band .pb-stat-value {
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--pb-pack-accent, inherit);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-stats-band .pb-stat-suffix {
+  font-size: 0.6em;
+  margin-left: 2px;
+}
+
+.pb-stats-band .pb-stat-label {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  opacity: 0.75;
+}
+
+/* ---- pb-timeline：交替旅程时间轴（web-effects 039/004）---- */
+
+.pb-timeline .pb-tl-title {
+  text-align: center;
+  margin-bottom: 44px;
+}
+
+.pb-timeline .pb-tl-list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* 中央竖线 */
+.pb-timeline .pb-tl-list::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--pb-pack-accent, currentColor) 25%, transparent);
+}
+
+.pb-timeline .pb-tl-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  padding: 22px 0;
+}
+
+/* 菱形标记骑在竖线上 */
+.pb-timeline .pb-tl-item::before {
+  content: '';
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, 0) rotate(45deg);
+  background: var(--pb-pack-accent, currentColor);
+}
+
+.pb-timeline .pb-tl-year {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--pb-pack-accent, inherit);
+  text-align: right;
+}
+
+.pb-timeline .pb-tl-body {
+  text-align: left;
+}
+
+.pb-timeline .pb-tl-heading {
+  font-size: 1.0625rem;
+  margin: 0 0 6px;
+}
+
+.pb-timeline .pb-tl-text {
+  margin: 0;
+  opacity: 0.75;
+  line-height: 1.6;
+}
+
+/* 偶数行镜像：年份到右侧、正文到左侧（DOM 顺序不变） */
+.pb-timeline .pb-tl-item:nth-child(even) .pb-tl-year {
+  order: 2;
+  text-align: left;
+}
+
+.pb-timeline .pb-tl-item:nth-child(even) .pb-tl-body {
+  order: 1;
+  text-align: right;
+}
+
+/* ---- pb-compare-slider：前后对比跟随滑块（web-effects 020）---- */
+
+.pb-compare-slider .pb-cmp {
+  --pb-cmp-pos: 50%;
+  position: relative;
+  max-width: 860px;
+  margin: 0 auto;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.pb-compare-slider .pb-cmp-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* after 层按分割位置裁切（只显示右侧） */
+.pb-compare-slider .pb-cmp-after {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--pb-cmp-pos));
+}
+
+.pb-compare-slider .pb-cmp-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pb-cmp-pos);
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.pb-compare-slider .pb-cmp-handle::after {
+  content: '⇆';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  color: #1d1d1f;
+  font-size: 16px;
+  line-height: 36px;
+  text-align: center;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+}
+
+.pb-compare-slider .pb-cmp-label {
+  position: absolute;
+  bottom: 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 0.8125rem;
+  pointer-events: none;
+}
+
+.pb-compare-slider .pb-cmp-label--before {
+  left: 14px;
+}
+
+.pb-compare-slider .pb-cmp-label--after {
+  right: 14px;
+}
+
+/* ---- pb-expanding-panels：横向手风琴（web-effects 028）---- */
+
+.pb-expanding-panels .pb-ep-list {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 440px;
+}
+
+.pb-expanding-panels .pb-ep-panel {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: flex 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.pb-expanding-panels .pb-ep-panel:hover,
+.pb-expanding-panels .pb-ep-panel:focus-within,
+.pb-expanding-panels .pb-ep-panel:focus {
+  flex: 3.4;
+  outline: none;
+}
+
+.pb-expanding-panels .pb-ep-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 底部压暗保证文字可读 */
+.pb-expanding-panels .pb-ep-panel::after {
+  content: '';
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.65));
+}
+
+.pb-expanding-panels .pb-ep-caption {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  padding: 18px 20px;
+  color: #fff;
+}
+
+.pb-expanding-panels .pb-ep-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  white-space: nowrap;
+}
+
+.pb-expanding-panels .pb-ep-text {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.45s ease 0.1s, max-height 0.45s ease 0.1s, transform 0.45s ease 0.1s;
+}
+
+.pb-expanding-panels .pb-ep-panel:hover .pb-ep-text,
+.pb-expanding-panels .pb-ep-panel:focus .pb-ep-text,
+.pb-expanding-panels .pb-ep-panel:focus-within .pb-ep-text {
+  opacity: 1;
+  max-height: 160px;
+  transform: none;
+}
+
+/* ---- pb-trust-badges：信任徽章条（B2B 通用信任链）---- */
+
+.pb-trust-badges .pb-tb-title {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.pb-trust-badges .pb-tb-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 28px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pb-trust-badges .pb-tb-item {
+  display: flex;
+}
+
+.pb-trust-badges .pb-tb-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 20px 18px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  background: var(--pb-pack-card-bg, rgba(127, 127, 127, 0.05));
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.pb-trust-badges a.pb-tb-link:hover {
+  text-decoration: none;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
+}
+
+.pb-trust-badges .pb-tb-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 20px;
+  color: var(--pb-pack-accent, currentColor);
+  background: color-mix(in srgb, var(--pb-pack-accent, currentColor) 12%, transparent);
+}
+
+.pb-trust-badges .pb-tb-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pb-trust-badges .pb-tb-name {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pb-trust-badges .pb-tb-text {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  opacity: 0.75;
+}
+
+/* ---- pb-testimonials：客户之声（引语卡）---- */
+
+.pb-testimonials .pb-tm-title {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.pb-testimonials .pb-tm-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pb-testimonials .pb-tm-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 26px 24px;
+  border-radius: 14px;
+  background: var(--pb-pack-card-bg, rgba(127, 127, 127, 0.05));
+}
+
+.pb-testimonials .pb-tm-mark {
+  position: absolute;
+  top: 6px;
+  left: 20px;
+  font-size: 56px;
+  line-height: 1;
+  color: var(--pb-pack-accent, currentColor);
+  opacity: 0.22;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.pb-testimonials .pb-tm-text {
+  position: relative;
+  margin: 0 0 20px;
+  font-size: 1rem;
+  line-height: 1.75;
+  flex: 1;
+}
+
+.pb-testimonials .pb-tm-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.pb-testimonials .pb-tm-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+
+.pb-testimonials .pb-tm-avatar--fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--pb-pack-accent, currentColor) 14%, transparent);
+  color: var(--pb-pack-accent, currentColor);
+}
+
+.pb-testimonials .pb-tm-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pb-testimonials .pb-tm-name {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pb-testimonials .pb-tm-role {
+  font-size: 0.875rem;
+  opacity: 0.7;
+}
+
+/* ---- pb-cta-band：询盘转化横幅 ---- */
+
+.pb-cta-band {
+  position: relative;
+  overflow: hidden;
+}
+
+.pb-cta-band.pb-cta-has-bg {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.pb-cta-band .pb-cta-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 20, 22, 0.55);
+}
+
+.pb-cta-band .pb-cta-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.pb-cta-band .pb-cta-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: inherit;
+}
+
+.pb-cta-band .pb-cta-subtitle {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  opacity: 0.85;
+}
+
+.pb-cta-band .pb-cta-btn {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 13px 32px;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--pb-pack-btn-fg, #fff);
+  background: var(--pb-pack-accent, #1d1d1f);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.pb-cta-band .pb-cta-btn:hover {
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+  opacity: 0.92;
+}
+
+/* ---- 响应式 ---- */
+
+@media (max-width: 768px) {
+
+  .pb-logo-marquee .pb-mq-item img {
+    height: 44px;
+  }
+
+  .pb-stats-band .pb-stat-list {
+    gap: 24px 36px;
+  }
+
+  /* 时间轴退化为单栏，线靠左，撤菱形偏移 */
+  .pb-timeline .pb-tl-list::before {
+    left: 6px;
+  }
+
+  .pb-timeline .pb-tl-item,
+  .pb-timeline .pb-tl-item:nth-child(even) {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding-left: 32px;
+  }
+
+  .pb-timeline .pb-tl-item::before {
+    left: 6px;
+    top: 34px;
+  }
+
+  .pb-timeline .pb-tl-year,
+  .pb-timeline .pb-tl-item:nth-child(even) .pb-tl-year {
+    order: 0;
+    text-align: left;
+  }
+
+  .pb-timeline .pb-tl-body,
+  .pb-timeline .pb-tl-item:nth-child(even) .pb-tl-body {
+    order: 0;
+    text-align: left;
+  }
+
+  /* 手风琴退化为纵向堆叠 */
+  .pb-expanding-panels .pb-ep-list {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .pb-expanding-panels .pb-ep-panel {
+    height: 120px;
+  }
+
+  .pb-expanding-panels .pb-ep-panel:hover,
+  .pb-expanding-panels .pb-ep-panel:focus-within,
+  .pb-expanding-panels .pb-ep-panel:focus {
+    flex: 1;
+    height: 220px;
+  }
+
+  /* 信任徽章 / 客户之声在窄屏收成单栏 */
+  .pb-trust-badges .pb-tb-list,
+  .pb-testimonials .pb-tm-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- 产地航线地图（pb-origin-map）---- */
+
+.pb-origin-map .pb-map-head {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.pb-origin-map .pb-map-title {
+  margin-bottom: 8px;
+}
+
+.pb-origin-map .pb-map-subtitle {
+  opacity: .75;
+}
+
+/* 窄屏：地图保持最小宽度，靠横向滚动看全（否则标签缩到看不清） */
+.pb-origin-map .pb-map-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 地图容器：坐标系 1440×720（与点阵资产同源） */
+.pb-origin-map .pb-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1440 / 720;
+}
+
+/* 点阵底图：SVG 资产当遮罩用，颜色随主题（currentColor） */
+.pb-origin-map .pb-map-dots {
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  opacity: .3;
+  -webkit-mask-image: var(--pb-map-dots);
+  mask-image: var(--pb-map-dots);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.pb-origin-map .pb-map-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 航线：默认整条藏着，.is-in 后从起点描出来 */
+.pb-origin-map .pb-map-arc {
+  fill: none;
+  stroke: var(--pb-pack-accent, currentColor);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: var(--pb-arc-len, 400);
+  stroke-dashoffset: var(--pb-arc-len, 400);
+}
+
+.pb-origin-map .pb-map.is-in .pb-map-arc {
+  animation: pb-map-draw 2.4s var(--pb-ease, ease) forwards;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes pb-map-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.pb-origin-map .pb-map-dot {
+  fill: var(--pb-pack-accent, currentColor);
+}
+
+.pb-origin-map .pb-map-origin {
+  fill: var(--pb-pack-accent, currentColor);
+}
+
+/* 脉冲圈：SVG 内 scale 必须配 transform-box，否则绕画布原点放大直接飞出图 */
+.pb-origin-map .pb-map-pulse {
+  fill: var(--pb-pack-accent, currentColor);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pb-map-pulse 2.4s ease-out infinite;
+}
+
+@keyframes pb-map-pulse {
+  from { transform: scale(1); opacity: .9; }
+  to   { transform: scale(4); opacity: 0; }
+}
+
+.pb-origin-map .pb-map-label {
+  font-size: 16px;
+  fill: currentColor;
+}
+
+.pb-origin-map .pb-map-origin-label {
+  font-size: 17px;
+  font-weight: 700;
+  fill: currentColor;
+}
+
+/* 窄屏：保留最小宽度靠横向滚动看全 + 放大标签 —— 必须排在基础规则之后，
+   同权重规则靠源码顺序决胜负，写在前面会被 16px/17px 基础字号盖掉 */
+@media (max-width: 768px) {
+
+  .pb-origin-map .pb-map {
+    min-width: 720px;
+  }
+
+  .pb-origin-map .pb-map-label {
+    font-size: 22px;
+  }
+
+  .pb-origin-map .pb-map-origin-label {
+    font-size: 24px;
+  }
+}
+
+/* ---- 降级：减少动效 ---- */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .pb-logo-marquee .pb-mq-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+    justify-content: center;
+  }
+
+  .pb-logo-marquee .pb-mq-item img,
+  .pb-expanding-panels .pb-ep-panel,
+  .pb-expanding-panels .pb-ep-text,
+  .pb-trust-badges .pb-tb-link,
+  .pb-cta-band .pb-cta-btn {
+    transition: none;
+  }
+
+  .pb-trust-badges a.pb-tb-link:hover,
+  .pb-cta-band .pb-cta-btn:hover {
+    transform: none;
+  }
+
+  .pb-compare-slider .pb-cmp-after {
+    transition: none;
+  }
+
+  /* 选择器要与上面同权重，否则 .is-in 的动画规则会盖掉降级 */
+  .pb-origin-map .pb-map-arc,
+  .pb-origin-map .pb-map.is-in .pb-map-arc {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .pb-origin-map .pb-map-pulse {
+    animation: none;
+    opacity: 0;
+  }
+}

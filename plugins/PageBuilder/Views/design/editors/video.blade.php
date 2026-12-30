@@ -17,8 +17,14 @@
           >
             @{{ lang.narrow_screen }}
           </div>
-          <div 
-            :class="['segmented-btn', { active: module.width === 'wide' }]" 
+          <div
+            :class="['segmented-btn', { active: module.width === 'theme' }]"
+            @click="setModuleWidth('theme')"
+          >
+            @{{ lang.theme_width }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: module.width === 'wide' }]"
             @click="setModuleWidth('wide')"
           >
             @{{ lang.wide_screen }}
@@ -221,11 +227,12 @@
         @{{ lang.video_title }}
       </div>
       <div class="section-content">
-        <text-i18n 
-          v-model="module.title" 
-          @change="onChange" 
+        <locale-field
+          v-model="module.title"
+          @input="onChange"
           :placeholder="lang.enter_video_title"
-        ></text-i18n>
+          :label="lang.video_title"
+        ></locale-field>
       </div>
     </div>
 
@@ -236,13 +243,14 @@
         @{{ lang.video_description }}
       </div>
       <div class="section-content">
-        <text-i18n 
-          v-model="module.description" 
-          @change="onChange" 
+        <locale-field
+          v-model="module.description"
+          @input="onChange"
           :placeholder="lang.enter_video_description"
+          :label="lang.video_description"
           type="textarea"
           :rows="3"
-        ></text-i18n>
+        ></locale-field>
       </div>
     </div>
   </div>

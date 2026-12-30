@@ -17,8 +17,14 @@
           >
             @{{ lang.narrow_screen }}
           </div>
-          <div 
-            :class="['segmented-btn', { active: form.width === 'wide' }]" 
+          <div
+            :class="['segmented-btn', { active: form.width === 'theme' }]"
+            @click="form.width = 'theme'"
+          >
+            @{{ lang.theme_width }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: form.width === 'wide' }]"
             @click="form.width = 'wide'"
           >
             @{{ lang.wide_screen }}
@@ -77,17 +83,17 @@
       <div class="section-content">
         <div class="setting-group">
           <div class="setting-label">@{{ lang.module_title }}</div>
-          <text-i18n v-model="form.title" :placeholder="lang.enter_module_title"></text-i18n>
+          <locale-field v-model="form.title" :placeholder="lang.enter_module_title" :label="lang.module_title"></locale-field>
         </div>
         
         <div class="setting-group">
           <div class="setting-label">@{{ lang.subtitle }}</div>
-          <text-i18n v-model="form.subtitle" :placeholder="lang.enter_subtitle"></text-i18n>
+          <locale-field v-model="form.subtitle" :placeholder="lang.enter_subtitle" :label="lang.subtitle"></locale-field>
         </div>
         
         <div class="setting-group">
           <div class="setting-label">@{{ lang.description_content }}</div>
-          <text-i18n v-model="form.description" :placeholder="lang.enter_description"></text-i18n>
+          <locale-field v-model="form.description" :placeholder="lang.enter_description" :label="lang.description_content"></locale-field>
         </div>
         
         <div class="setting-group">
@@ -291,7 +297,7 @@
       <div class="section-content">
         <div class="setting-group">
           <div class="setting-label">@{{ lang.button_text }}</div>
-          <text-i18n v-model="form.button_text" :placeholder="lang.enter_button_text_placeholder"></text-i18n>
+          <locale-field v-model="form.button_text" :placeholder="lang.enter_button_text_placeholder" :label="lang.button_text"></locale-field>
         </div>
         
         <div class="setting-group">

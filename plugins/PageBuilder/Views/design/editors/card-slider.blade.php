@@ -14,8 +14,14 @@
           >
             @{{ lang.narrow_screen }}
           </div>
-          <div 
-            :class="['segmented-btn', { active: form.width === 'wide' }]" 
+          <div
+            :class="['segmented-btn', { active: form.width === 'theme' }]"
+            @click="form.width = 'theme'"
+          >
+            @{{ lang.theme_width }}
+          </div>
+          <div
+            :class="['segmented-btn', { active: form.width === 'wide' }]"
             @click="form.width = 'wide'"
           >
             @{{ lang.wide_screen }}
@@ -34,7 +40,7 @@
     <div class="editor-section">
       <div class="section-title">@{{ lang.module_title }}</div>
       <div class="section-content">
-        <text-i18n v-model="form.title" @change="onChange" :placeholder="lang.enter_module_title"></text-i18n>
+        <locale-field v-model="form.title" @input="onChange" :placeholder="lang.enter_module_title" :label="lang.module_title"></locale-field>
       </div>
     </div>
 

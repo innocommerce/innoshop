@@ -159,7 +159,10 @@
 
 @if($content['autoplay'] ?? false)
 <script>
-document.addEventListener('DOMContentLoaded', function() {
+// AJAX 注入（设计器预览回填）时 DOMContentLoaded 已错过——readyState 守卫让
+// 初始化在任何渲染路径都执行（#28）。
+(function () {
+  var initBrandsAutoplay = function () {
   const brandsRow = document.querySelector('.brands-container .row');
   if (!brandsRow) return;
   
@@ -197,7 +200,9 @@ document.addEventListener('DOMContentLoaded', function() {
   
   // 初始化自动轮播
   startAutoplay();
-  });
+  };
+  if (document.readyState !== 'loading') { initBrandsAutoplay(); } else { document.addEventListener('DOMContentLoaded', initBrandsAutoplay); }
+})();
   </script>
   
 

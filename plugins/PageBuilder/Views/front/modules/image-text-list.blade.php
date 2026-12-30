@@ -1,11 +1,21 @@
 {{-- 图文列表模块前台展示模板 --}}
 @php
   $locale = locale_code();
+
+  // 悬停档位（#15）：
+  //   ''      → 内建悬停（存量默认，视觉与改造前一致）
+  //   'none'  → 无悬停
+  //   lift/zoom → 效果层档位（经 pb-cards 卡片网格模式，资产由页面按内容注入）
+  // 其它值（脏值）一律回落内建档，脏值不外泄。
+  $pbItlHover = (string)($content['hover'] ?? '');
+  $pbItlTier  = in_array($pbItlHover, ['lift', 'zoom'], true) ? $pbItlHover : '';
+  $pbItlAttrs = $pbItlTier !== '' ? pb_effect_attrs(['hover' => $pbItlTier]) : '';
+  $pbItlBuiltin = !in_array($pbItlHover, ['none', 'lift', 'zoom'], true);
 @endphp
-<div id="module-{{ $module_id }}" class="module-item module-image-text-list">
+<div class="module-item module-image-text-list">
   <div class="module-content">
     <div class="{{ pb_get_width_class($content['width'] ?? 'wide') }}">
-      
+
       {{-- 模块标题 --}}
       @if(!empty($content['title']))
         <div class="module-title-wrap text-center">
@@ -16,11 +26,11 @@
       {{-- 图文列表展示 --}}
       <div class="image-text-showcase">
         @if(!empty($content['imageTextItems']) && ($content['imageTextItems_count'] ?? 0) > 0)
-          <div class="image-text-grid image-text-grid-{{ $content['columns'] ?? 4 }}" 
-               @if($content['autoplay']) 
-                 data-autoplay="true" 
+          <div class="image-text-grid image-text-grid-{{ $content['columns'] ?? 4 }}{{ $pbItlAttrs !== '' ? ' pb-cards' : '' }}"
+               @if($content['autoplay'] ?? false)
+                 data-autoplay="true"
                  data-autoplay-speed="{{ $content['autoplaySpeed'] ?? 3000 }}"
-               @endif>
+               @endif{!! $pbItlAttrs !!}>
             @foreach($content['imageTextItems'] as $item)
               <div class="image-text-item">
                 <div class="item-image-wrapper">
@@ -126,11 +136,13 @@
   gap: 12px;
 }
 
+@if($pbItlBuiltin)
 .image-text-item:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  border-color: #667eea;
+  border-color: var(--pb-pack-accent, #667eea);
 }
+@endif
 
 .item-image-wrapper {
   flex: 1;
@@ -148,9 +160,11 @@
   border-radius: {{ ($content['borderRadius'] ?? 8) - 2 }}px;
 }
 
+@if($pbItlBuiltin)
 .image-text-item:hover .item-image {
   transform: scale(1.05);
 }
+@endif
 
 .item-link {
   display: block;
@@ -236,7 +250,10 @@
 
 <script>
 // 图文列表轮播功能
-document.addEventListener('DOMContentLoaded', function() {
+// AJAX 注入（设计器预览回填）时 DOMContentLoaded 已错过——readyState 守卫让
+// 初始化在任何渲染路径都执行（#28）。
+(function () {
+  var initImageTextCarousel = function () {
   const imageTextGrids = document.querySelectorAll('.image-text-grid[data-autoplay="true"]');
   
   imageTextGrids.forEach(function(grid) {
@@ -254,5 +271,7 @@ document.addEventListener('DOMContentLoaded', function() {
       grid.style.animationDuration = (items.length * 2) + 's';
     }
   });
-});
+  };
+  if (document.readyState !== 'loading') { initImageTextCarousel(); } else { document.addEventListener('DOMContentLoaded', initImageTextCarousel); }
+})();
 </script>

@@ -32,6 +32,17 @@ return [
     'media_module'        => 'Media',
     'content_module'      => 'Content',
     'layout_module'       => 'Layout',
+    'theme_sections'      => 'Theme sections',
+    'theme_section_restore' => 'Deleted · click to restore',
+    'plugin_modules'      => 'Plugin modules',
+    'section_edit'        => 'Section settings',
+
+    // Plugin settings (fields.php)
+    'home_mode'            => 'Home page rendering mode',
+    'home_mode_help'       => 'Auto: Page Builder renders the home page when the site already has saved home data, otherwise the theme renders it (recommended). Always let Page Builder take over: the editor renders the home page even without home data. Always let the theme render: the theme always outputs the home page; saved home module data is kept but no longer shown. Themes adapted for theme orchestration (with setup/sections.php) always render their own home page — this setting does not apply to them.',
+    'home_mode_auto'       => 'Auto (recommended)',
+    'home_mode_builder'    => 'Always let Page Builder take over',
+    'home_mode_theme'      => 'Always let the theme render',
 
     // Common UI
     'hint'    => 'Hint',
@@ -86,4 +97,11 @@ return [
     // Success messages
     'saved_successfully'         => 'Saved successfully',
     'demo_imported_successfully' => 'Demo data imported successfully',
+
+    'demo_imported_successfully' => 'Demo data imported successfully',
+
+    // Entity picker page (vocabulary v4, served in the designer's hidden iframe)
+    'entity_picker_loading' => 'Loading the picker component…',
+    'entity_picker_missing' => 'Failed to load the picker component; refresh the panel page and retry.',
 ];
+

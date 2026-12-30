@@ -9,6 +9,8 @@
 
 namespace Plugin\PageBuilder\Repositories;
 
+use Plugin\PageBuilder\Support\SectionPack;
+
 class ModuleRepo
 {
     /**
@@ -16,7 +18,7 @@ class ModuleRepo
      */
     public static function getModules(): array
     {
-        return [
+        $modules = [
             // ===== Core Modules (Most Important, Most Commonly Used) =====
             [
                 'title'   => trans('PageBuilder::modules.slideshow'),
@@ -70,6 +72,7 @@ class ModuleRepo
                     'title'    => self::languagesFill('推荐商品'),
                     'subtitle' => self::languagesFill(''),
                     'columns'  => 4,
+                    'hover'    => '',
                 ],
             ],
             [
@@ -89,6 +92,7 @@ class ModuleRepo
                     'products'      => [],
                     'title'         => self::languagesFill('分类商品'),
                     'columns'       => 4,
+                    'hover'         => '',
                 ],
             ],
             [
@@ -103,6 +107,7 @@ class ModuleRepo
                     'floor'    => self::languagesFill(''),
                     'products' => [],
                     'title'    => self::languagesFill('最新上架'),
+                    'hover'    => '',
                 ],
             ],
             [
@@ -138,6 +143,9 @@ class ModuleRepo
                             ],
                         ],
                     ],
+                    // 效果档位（批次 4）：空串 = 维持现状渲染（opt-in）。
+                    'layout' => '',
+                    'hover'  => '',
                 ],
             ],
             [
@@ -247,6 +255,7 @@ class ModuleRepo
                     'title'      => self::languagesFill('品牌商品'),
                     'subtitle'   => self::languagesFill(''),
                     'columns'    => 4,
+                    'hover'      => '',
                 ],
             ],
             [
@@ -291,6 +300,7 @@ class ModuleRepo
                     ],
                     'title'          => self::languagesFill('图文列表'),
                     'imageTextItems' => [],
+                    'hover'          => '',
                     'columns'        => 4,
                     'autoplay'       => false,
                     'autoplaySpeed'  => 3000,
@@ -391,6 +401,12 @@ class ModuleRepo
                 ],
             ],
         ];
+
+        // ===== 成品区块（SectionPack，#31）：插件供货，通用模块库上架 =====
+        // 视图/CSS/字段/预设全在插件侧，与幻灯片们同通道：首页编排、任意单页
+        // 拖了就能用，零主题注册。声明单一来源在 SectionPack（含外部注册口），
+        // 这里不抄任何一份字段/视图。
+        return array_merge($modules, SectionPack::modules());
     }
 
     /**

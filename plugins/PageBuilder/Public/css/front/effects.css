@@ -1,0 +1,296 @@
+/**
+ * PageBuilder 前台效果层 —— 全主题共享，opt-in（契约见 docs/theme-adaptation.md 效果档位章）。
+ *
+ * 红线：
+ * - 装饰只动 transform / opacity；
+ * - 进场初始隐藏挂在 JS 加的标记类 .pb-fx 下（无 JS / 旧浏览器内容一个不少）；
+ * - hover 微交互只在 (hover: hover) 设备生效，触屏不粘滞；
+ * - prefers-reduced-motion 全量降级；
+ * - 颜色经 CSS 变量继承主题令牌，本文件不写死任何品牌色。
+ *
+ * 主题可调令牌（在主题里覆盖即可）：
+ *   --pb-reveal-distance  进场位移距离（默认 24px）
+ *   --pb-reveal-duration  进场时长（默认 .7s）
+ *   --pb-hover-color      data-pb-hover="color" 的悬停目标色（默认 #1d1d1f 中性深灰，
+ *                         与 wipe 遮罩回落色同源 —— 不设默认色会回落 currentColor，
+ *                         hover=color 就变成选了不变色的死选项；主题覆盖即可换品牌色）
+ */
+
+:root {
+  --pb-reveal-distance: 24px;
+  --pb-reveal-duration: 0.7s;
+  --pb-hover-color: #1d1d1f;
+}
+
+/* ---- 进场揭示 data-pb-reveal（web-effects 034 scroll-reveal-system 移植）----
+ * 初始隐藏规则只在 .pb-fx 下生效：.pb-fx 由 effects.js 在确认要播放时挂上，
+ * 无 JS / reduced-motion 时内容完整可见。错峰（同组 +120ms）由 JS setTimeout
+ * 驱动，不用 CSS transition-delay —— 避免与 hover 的 transition 简写互相覆盖。 */
+
+.pb-fx [data-pb-reveal] {
+  opacity: 0;
+  transition:
+    opacity var(--pb-reveal-duration) ease,
+    transform var(--pb-reveal-duration) ease;
+}
+
+.pb-fx [data-pb-reveal="up"] {
+  transform: translateY(var(--pb-reveal-distance));
+}
+
+.pb-fx [data-pb-reveal="down"] {
+  transform: translateY(calc(-1 * var(--pb-reveal-distance)));
+}
+
+.pb-fx [data-pb-reveal="left"] {
+  transform: translateX(var(--pb-reveal-distance));
+}
+
+.pb-fx [data-pb-reveal="right"] {
+  transform: translateX(calc(-1 * var(--pb-reveal-distance)));
+}
+
+.pb-fx [data-pb-reveal="zoom"] {
+  transform: scale(0.94);
+}
+
+.pb-fx [data-pb-reveal].pb-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- 悬停微交互 data-pb-hover（web-effects 015 / 012 / 009 移植）----
+ * 挂在哪个元素，哪个元素生效 —— section 根元素或卡片区容器由主题 partial 自行决定。 */
+
+@media (hover: hover) {
+
+  [data-pb-hover="lift"] {
+    transition:
+      transform 0.5s ease,
+      box-shadow 0.5s ease;
+  }
+
+  /* :not(.pb-cards)：卡片网格档位下钩子挂在网格容器（批次 4 legacy 产品模块），
+   * 效果必须落到直接子卡片，容器自身不整体联动（否则悬停一格全格上浮）。 */
+  [data-pb-hover="lift"]:not(.pb-cards):hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+  }
+
+  [data-pb-hover="zoom"] {
+    overflow: hidden;
+  }
+
+  [data-pb-hover="zoom"] img {
+    transition: transform 1s ease;
+  }
+
+  [data-pb-hover="zoom"]:not(.pb-cards):hover img {
+    transform: scale(1.1);
+  }
+
+  /* 档位挂在 <a> 上时，链接必须块级 —— inline 盒的 transform 不生效（lift 看
+   * 不到效果），zoom 的 overflow:hidden 也不裁剪（图溢出压到相邻图片）。
+   * 旧版 single-image 模块的钩子就挂在 <a> 上，堆叠布局下也必须看得见效果。 */
+  a[data-pb-hover="lift"], a[data-pb-hover="zoom"] {
+    display: block;
+  }
+
+  [data-pb-hover="color"] {
+    transition: color 0.3s ease;
+  }
+
+  [data-pb-hover="color"]:not(.pb-cards):hover {
+    color: var(--pb-hover-color, currentColor);
+  }
+
+  /* ---- 卡片网格档位：效果作用于直接子卡片列（.pb-cards 由插件 partial 标记）----
+   * 与主题卡片内部标记解耦：bootstrap col div 就是最小卡片单元。 */
+
+  .pb-cards[data-pb-hover="lift"] > div {
+    transition:
+      transform 0.5s ease,
+      box-shadow 0.5s ease;
+  }
+
+  .pb-cards[data-pb-hover="lift"] > div:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+  }
+
+  .pb-cards[data-pb-hover="zoom"] > div {
+    overflow: hidden;
+  }
+
+  .pb-cards[data-pb-hover="zoom"] > div:hover img {
+    transform: scale(1.1);
+  }
+
+  .pb-cards[data-pb-hover="color"] > div {
+    transition: color 0.3s ease;
+  }
+
+  .pb-cards[data-pb-hover="color"] > div:hover {
+    color: var(--pb-hover-color, currentColor);
+  }
+}
+
+/* ---- 遮罩扫描擦除 data-pb-reveal="wipe"（web-effects 030 移植）----
+ * 两段式：品牌色遮罩（::after，不占 DOM）自左扫满 → 停顿 → 向左收缩退场，
+ * 同期内容从 1.25 倍推近归位并淡入。遮罩色用 --pb-wipe-color（未设回落
+ * --pb-hover-color，再回落中性深灰）。元素需自身可定位（插件规则会设 relative）。
+ * 注意：该档位会给元素加 overflow:hidden，hover: lift 的外溢投影会被裁 ——
+ * 同一元素别同时声明 wipe + lift。 */
+
+.pb-fx [data-pb-reveal="wipe"] {
+  position: relative;
+  overflow: hidden;
+}
+
+.pb-fx [data-pb-reveal="wipe"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--pb-wipe-color, var(--pb-hover-color, #1d1d1f));
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+}
+
+.pb-fx [data-pb-reveal="wipe"] img {
+  transform: scale(1.25);
+  opacity: 0;
+  transition:
+    transform 1.2s cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 0.9s ease 0.25s;
+}
+
+.pb-fx [data-pb-reveal="wipe"].pb-in::after {
+  animation: pb-wipe-sweep 1.4s ease forwards;
+}
+
+.pb-fx [data-pb-reveal="wipe"].pb-in img {
+  transform: none;
+  opacity: 1;
+}
+
+@keyframes pb-wipe-sweep {
+  0% {
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+  }
+
+  45% {
+    transform: scaleX(1);
+    transform-origin: 100% 50%;
+  }
+
+  55% {
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+  }
+
+  100% {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+}
+
+/* ---- 逐词遮罩上推 data-pb-reveal="mask"（web-effects 035 移植）----
+ * JS 把纯文本拆成词盒（.pb-mw = overflow:hidden 行盒，内层 span 从 108% 上推）；
+ * 元素带子元素时 JS 不包词、降级为普通淡入。无 JS = 无词盒 = 内容原样可见。 */
+
+.pb-fx [data-pb-reveal="mask"] {
+  opacity: 1;
+}
+
+.pb-fx [data-pb-reveal="mask"] .pb-mw {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.pb-fx [data-pb-reveal="mask"] .pb-mw > span {
+  display: inline-block;
+  transform: translateY(108%);
+  transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.pb-fx [data-pb-reveal="mask"].pb-in .pb-mw > span {
+  transform: none;
+}
+
+/* ---- 固定背景视差 data-pb-parallax="fixed"（web-effects 040 移植）----
+ * 背景图钉在视口坐标系，内容从上面浮过。iOS/Android 不支持 fixed ——
+ * ≤1024px 显式回退 scroll；reduced-motion 同步回退。
+ * 背景图由主题自己设在元素上（background-image / size / position）。 */
+
+[data-pb-parallax="fixed"] {
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center;
+}
+
+@media (max-width: 1024px) {
+  [data-pb-parallax="fixed"] {
+    background-attachment: scroll;
+  }
+}
+
+/* ---- 降级：减少动效 ---- */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .pb-fx [data-pb-reveal],
+  .pb-fx [data-pb-reveal].pb-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  [data-pb-hover="lift"],
+  [data-pb-hover="zoom"] img,
+  [data-pb-hover="color"],
+  .pb-cards[data-pb-hover="lift"] > div,
+  .pb-cards[data-pb-hover="color"] > div {
+    transition: none;
+  }
+
+  [data-pb-hover="lift"]:hover {
+    transform: none;
+  }
+
+  [data-pb-hover="zoom"]:hover img,
+  .pb-cards[data-pb-hover="zoom"] > div:hover img {
+    transform: none;
+  }
+
+  /* wipe：内容直接显现，遮罩永不出现 */
+  .pb-fx [data-pb-reveal="wipe"]::after {
+    display: none;
+  }
+
+  .pb-fx [data-pb-reveal="wipe"] img {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+
+  /* mask：词盒退化为普通文本 */
+  .pb-fx [data-pb-reveal="mask"] .pb-mw {
+    display: inline;
+    overflow: visible;
+  }
+
+  .pb-fx [data-pb-reveal="mask"] .pb-mw > span {
+    display: inline;
+    transform: none;
+    transition: none;
+  }
+
+  /* parallax：回退 scroll */
+  [data-pb-parallax="fixed"] {
+    background-attachment: scroll;
+  }
+}

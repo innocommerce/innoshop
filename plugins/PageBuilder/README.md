@@ -133,7 +133,7 @@ PageBuilder/
 └── Routes/               # 路由定义
 ```
 
-### 详细开发文档见 DEV.md
+### 详细开发文档见 [docs/DEV.md](docs/DEV.md)
 
 ## 配置说明
 

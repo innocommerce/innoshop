@@ -1,7 +1,7 @@
 @if(!empty($content['images']))
 <section class="module-line">
     <div class="module-image-200">
-        <div class="{{ $content['width_class'] ?? 'container' }}">
+        <div class="{{ $content['width_class'] ?? pb_get_width_class($content['width'] ?? 'wide') }}">
             @if(!empty($content['title']))
                 <div class="module-title-wrap text-center">
                     <div class="module-title">{{ $content['title'][front_locale_code()] ?? '' }}</div>
