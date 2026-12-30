@@ -11,6 +11,7 @@ namespace Plugin\PayPal\Services;
 
 use Exception;
 use InnoShop\Front\Services\PaymentService;
+use Plugin\PayPal\Exceptions\PayPalGatewayException;
 use Srmklive\PayPal\Services\PayPal;
 use Throwable;
 
@@ -31,31 +32,85 @@ class PayPalService extends PaymentService
 
     /**
      * @return void
-     * @throws Throwable
+     * @throws PayPalGatewayException
      */
     private function initPayPal(): void
     {
-        $paypalSetting = plugin_setting('pay_pal');
-        $config        = [
-            'mode'    => $paypalSetting['sandbox_mode'] ? 'sandbox' : 'live',
+        $paypalSetting = (array) plugin_setting('pay_pal', '', []);
+        $sandbox       = filter_var($paypalSetting['sandbox_mode'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $clientId      = trim((string) ($sandbox ? ($paypalSetting['sandbox_client_id'] ?? '') : ($paypalSetting['live_client_id'] ?? '')));
+        $secret        = trim((string) ($sandbox ? ($paypalSetting['sandbox_secret'] ?? '') : ($paypalSetting['live_secret'] ?? '')));
+
+        if ($clientId === '' || $secret === '') {
+            throw PayPalGatewayException::missingCredentials($sandbox);
+        }
+
+        $config = [
+            'mode'    => $sandbox ? 'sandbox' : 'live',
             'sandbox' => [
-                'client_id'     => $paypalSetting['sandbox_client_id'],
-                'client_secret' => $paypalSetting['sandbox_secret'],
+                'client_id'     => $clientId,
+                'client_secret' => $secret,
             ],
             'live' => [
-                'client_id'     => $paypalSetting['live_client_id'],
-                'client_secret' => $paypalSetting['live_secret'],
+                'client_id'     => $clientId,
+                'client_secret' => $secret,
             ],
             'payment_action' => 'Sale',
-            'currency'       => strtoupper(system_setting('currency')),
+            'currency'       => strtoupper((string) ($this->order->currency_code ?: system_setting('currency'))),
             'notify_url'     => '',
             'locale'         => 'en_US',
             'validate_ssl'   => app()->environment('production'),
         ];
         config(['paypal' => null]);
-        $this->paypalClient = new PayPal($config);
-        $paypalAccessToken  = $this->paypalClient->getAccessToken();
-        $this->paypalClient->setAccessToken($paypalAccessToken);
+        $this->paypalClient = $this->makePayPalClient($config);
+
+        try {
+            $tokenResponse = $this->paypalClient->getAccessToken();
+        } catch (Throwable $e) {
+            throw PayPalGatewayException::tokenRequestFailed($sandbox, $e->getMessage(), $e);
+        }
+
+        // srmklive 失败时不抛异常而返回 ['error' => <响应体>]，直接传给 setAccessToken
+        // 会炸 Undefined array key "access_token"，把真实 401 invalid_client 掩盖成泛化 500。
+        if (! is_array($tokenResponse) || empty($tokenResponse['access_token']) || ! is_string($tokenResponse['access_token'])) {
+            [$errorCode, $detail] = self::parseTokenError(is_array($tokenResponse) ? $tokenResponse : []);
+            throw PayPalGatewayException::authFailed($sandbox, $errorCode, $detail);
+        }
+
+        $this->paypalClient->setAccessToken($tokenResponse);
+    }
+
+    protected function makePayPalClient(array $config): PayPal
+    {
+        return new PayPal($config);
+    }
+
+    /**
+     * @return array{0: string, 1: string} [错误码, 描述]
+     */
+    private static function parseTokenError(array $response): array
+    {
+        $raw = $response['error'] ?? $response;
+        if (is_string($raw) && str_starts_with(trim($raw), '{')) {
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                $raw = $decoded;
+            }
+        }
+
+        if (is_string($raw)) {
+            return [$raw !== '' ? 'gateway_error' : 'auth_failed', $raw];
+        }
+
+        if (is_array($raw)) {
+            $code   = is_string($raw['error'] ?? null) ? $raw['error'] : (is_string($raw['name'] ?? null) ? $raw['name'] : '');
+            $detail = $raw['error_description'] ?? $raw['message'] ?? ($raw['details'][0]['description'] ?? '');
+            $detail = is_string($detail) ? $detail : '';
+
+            return [$code !== '' ? $code : 'auth_failed', $detail];
+        }
+
+        return ['auth_failed', ''];
     }
 
     /**
@@ -92,7 +147,6 @@ class PayPalService extends PaymentService
      */
     public function createOrder(): mixed
     {
-        $this->initPayPal();
         $order = $this->order;
         $total = round($order->total, 2);
 
