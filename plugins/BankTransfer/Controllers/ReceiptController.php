@@ -34,9 +34,7 @@ class ReceiptController extends BaseController
                 return json_fail(__('front/order.not_found'), null, 404);
             }
 
-            // Verify ownership: logged-in user must own the order; guest orders (customer_id=0) are allowed
-            $customerId = current_customer_id();
-            if ($customerId > 0 && $order->customer_id !== $customerId) {
+            if (! $this->canAccessOrder($order, $request)) {
                 return json_fail(__('front/order.unauthorized_access'), null, 403);
             }
 
@@ -83,5 +81,29 @@ class ReceiptController extends BaseController
         } catch (Exception $e) {
             return json_fail($e->getMessage());
         }
+    }
+
+    /**
+     * Only the order owner, the browser session that placed a guest order, or
+     * a holder of the order's payment token may upload a receipt.
+     */
+    private function canAccessOrder(Order $order, Request $request): bool
+    {
+        $customerId = current_customer_id();
+        if ((int) $order->customer_id > 0) {
+            return $customerId > 0 && (int) $order->customer_id === $customerId;
+        }
+
+        $whitelist = $request->hasSession()
+            ? (array) $request->session()->get('guest_payment_order_numbers', [])
+            : [];
+        if (in_array($order->number, $whitelist, true)) {
+            return true;
+        }
+
+        $storedToken   = (string) ($order->payment_token ?? '');
+        $suppliedToken = (string) ($request->input('token') ?? $request->input('payment_token') ?? '');
+
+        return $storedToken !== '' && $suppliedToken !== '' && hash_equals($storedToken, $suppliedToken);
     }
 }

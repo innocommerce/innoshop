@@ -73,6 +73,10 @@
 
     const formData = new FormData();
     formData.append('receipt', file);
+    const receiptToken = new URLSearchParams(window.location.search).get('token') || '';
+    if (receiptToken) {
+      formData.append('token', receiptToken);
+    }
 
     const $btn = $(this);
     $btn.prop('disabled', true).html('<i class="bi bi-arrow-repeat me-1 spin"></i>{{ __("BankTransfer::common.uploading") }}');
