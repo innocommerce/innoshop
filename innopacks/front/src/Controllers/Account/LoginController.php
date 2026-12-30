@@ -59,8 +59,10 @@ class LoginController extends Controller
                 throw new NotAcceptableHttpException(front_trans('login.phone_required'));
             }
 
-            // Login by SMS code
-            if (isset($data['calling_code']) && isset($data['telephone'])) {
+            // Login by SMS code — only when the shop actually allows phone
+            // auth. Otherwise phone fields in the payload must not switch the
+            // login to the SMS path (they bypass credential checks).
+            if (isset($data['calling_code']) && isset($data['telephone']) && in_array($authMethod, ['phone_only', 'both'], true)) {
                 // Clean and format phone data
                 $data['calling_code'] = trim($data['calling_code'] ?? '');
                 $data['telephone']    = trim($data['telephone'] ?? '');

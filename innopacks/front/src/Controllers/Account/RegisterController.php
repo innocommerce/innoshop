@@ -46,8 +46,9 @@ class RegisterController extends Controller
             $oldGuestId = current_guest_id();
             $data       = $request->only(['email', 'password', 'calling_code', 'telephone', 'code']);
 
-            // Register by SMS code
-            if (isset($data['calling_code']) && isset($data['telephone'])) {
+            // Register by SMS code — only when the shop allows phone auth,
+            // mirroring LoginController (see the comment there).
+            if (isset($data['calling_code']) && isset($data['telephone']) && in_array(auth_method(), ['phone_only', 'both'], true)) {
                 // Clean and format phone data
                 $data['calling_code'] = trim($data['calling_code'] ?? '');
                 $data['telephone']    = trim($data['telephone'] ?? '');

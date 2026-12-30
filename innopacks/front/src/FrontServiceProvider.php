@@ -70,7 +70,10 @@ class FrontServiceProvider extends ServiceProvider
     }
 
     /**
-     * Limit password-reset requests by both source IP and target account.
+     * Rate limit the auth-sensitive storefront endpoints. Every limiter keys
+     * on the source IP and, where a target identity is known, on that identity
+     * as well, so neither credential stuffing nor per-account bombing can run
+     * at request speed.
      */
     protected function configureRateLimiting(): void
     {
@@ -84,6 +87,45 @@ class FrontServiceProvider extends ServiceProvider
                 ];
             });
         }
+
+        // Password login / registration: credential stuffing guard.
+        RateLimiter::for('auth', function (Request $request) {
+            $account = strtolower(trim((string) $request->input('email')));
+
+            return [
+                Limit::perMinute(10)->by('auth|ip|'.$request->ip()),
+                Limit::perMinute(10)->by('auth|account|'.$account),
+            ];
+        });
+
+        // SMS code sending: tight per-IP and per-phone windows so a shop's
+        // paid SMS gateway cannot be used for bombing/toll fraud.
+        RateLimiter::for('sms-code', function (Request $request) {
+            $phone = $request->input('calling_code').'|'.$request->input('telephone');
+
+            return [
+                Limit::perMinute(3)->by('sms-code|ip|'.$request->ip()),
+                Limit::perMinute(3)->by('sms-code|phone|'.$phone),
+                Limit::perHour(10)->by('sms-code|hour|phone|'.$phone),
+            ];
+        });
+
+        // Guest-reachable media uploads: bound disk/origin abuse without
+        // blocking normal storefront usage.
+        RateLimiter::for('uploads', function (Request $request) {
+            return [
+                Limit::perMinute(20)->by('uploads|'.$request->ip()),
+            ];
+        });
+
+        // Review posting: slow rating-flooding from a single account or IP.
+        RateLimiter::for('reviews', function (Request $request) {
+            $customerId = current_customer_id() ?: token_customer_id();
+
+            return [
+                Limit::perMinute(5)->by('reviews|'.($customerId ?: $request->ip())),
+            ];
+        });
     }
 
     /**

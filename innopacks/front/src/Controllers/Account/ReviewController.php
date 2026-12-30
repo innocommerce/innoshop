@@ -43,31 +43,44 @@ class ReviewController extends BaseController
      */
     public function store(Request $request): mixed
     {
-        $referrerUrl = $request->header('referer');
+        // The Referer header is client-controlled; redirect to its path only
+        // so this endpoint can never bounce the customer off-site.
+        $referrerUrl  = (string) (parse_url((string) $request->header('referer', ''), PHP_URL_PATH) ?: '/');
+        $referrerPath = $referrerUrl;
+
         try {
-            $productID   = $request->get('product_id');
-            $orderItemID = $request->get('order_item_id');
-            if ($productID) {
-                $product = Product::query()->findOrFail($productID);
-            } elseif ($orderItemID) {
-                $orderItem = Item::query()->findOrFail($orderItemID);
-                $product   = $orderItem->product;
+            $data = $request->validate([
+                'product_id'    => 'required_without:order_item_id|integer',
+                'order_item_id' => 'required_without:product_id|integer',
+                'rating'        => 'required|integer|between:1,5',
+                'content'       => 'nullable|string',
+            ]);
+
+            $customerId = current_customer_id();
+            if (empty($customerId)) {
+                throw new Exception('Unauthorized.');
             }
 
-            if (empty($product)) {
-                throw new Exception('Invalid product.');
+            // A review tied to an order item may only reference the caller's
+            // own purchase — arbitrary items (other customers') are rejected.
+            if (! empty($data['order_item_id'])) {
+                $orderItem = Item::query()->find($data['order_item_id']);
+                if (! $orderItem || (int) ($orderItem->order->customer_id ?? 0) !== (int) $customerId) {
+                    throw new Exception('Invalid order item.');
+                }
+                $data['product_id'] = $data['product_id'] ?? $orderItem->product_id;
+            } else {
+                Product::query()->findOrFail($data['product_id']);
             }
 
-            $data = $request->all();
-
-            $data['customer_id'] = current_customer_id();
+            $data['customer_id'] = $customerId;
 
             ReviewRepo::getInstance()->create($data);
 
-            return redirect($referrerUrl)
-                ->with('success', front_route('common.saved_success'));
+            return redirect($referrerPath)
+                ->with('success', front_trans('common.saved_success'));
         } catch (Exception $e) {
-            return redirect($referrerUrl)
+            return redirect($referrerPath)
                 ->withErrors(['error' => $e->getMessage()]);
         }
     }

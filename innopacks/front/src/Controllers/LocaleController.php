@@ -23,14 +23,46 @@ class LocaleController extends Controller
     public function switch(Request $request): RedirectResponse
     {
         $currentCode = App::getLocale();
-        $destCode    = $request->code;
-        $refererUrl  = $request->headers->get('referer');
-        $baseUrl     = url('/').'/';
+        $destCode    = (string) $request->code;
 
-        $newUrl = str_replace($baseUrl.$currentCode, $baseUrl.$destCode, $refererUrl);
+        // Only enabled locales may be activated; anything else falls back to
+        // the current one instead of entering the session verbatim.
+        if (! in_array($destCode, enabled_locale_codes(), true)) {
+            $destCode = $currentCode;
+        }
+
         App::setLocale($destCode);
         session(['locale' => $destCode]);
 
-        return redirect()->to($newUrl);
+        return redirect()->to($this->sameOriginTarget($request, $destCode, $currentCode));
+    }
+
+    /**
+     * Build the redirect target from the Referer's path only.
+     *
+     * The Referer header is client-controlled, so it must never be used as an
+     * absolute URL — that turned this endpoint into an open redirect. Taking
+     * just the path (and query) keeps the user on this site; the locale
+     * prefix is swapped for the newly selected one.
+     */
+    protected function sameOriginTarget(Request $request, string $destCode, string $currentCode): string
+    {
+        $referer = (string) $request->headers->get('referer', '');
+
+        $path  = '/';
+        $query = '';
+        if ($referer !== '') {
+            $path  = (string) (parse_url($referer, PHP_URL_PATH) ?: '/');
+            $query = (string) (parse_url($referer, PHP_URL_QUERY) ?? '');
+        }
+
+        if (! hide_url_locale() && $currentCode !== $destCode && $currentCode !== '') {
+            $newPath = preg_replace('#^/'.preg_quote($currentCode, '#').'(/|$)#', '/'.$destCode.'$1', $path);
+            if ($newPath !== null) {
+                $path = $newPath;
+            }
+        }
+
+        return $path.($query !== '' ? '?'.$query : '');
     }
 }

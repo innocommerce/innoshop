@@ -94,11 +94,11 @@ Route::get('/sitemap_{type}_{page}.xml', [Controllers\SitemapController::class, 
     ->name('sitemap.type');
 
 Route::get('/login', [Account\LoginController::class, 'index'])->name('login.index');
-Route::post('/login', [Account\LoginController::class, 'store'])->name('login.store');
-Route::post('/login/sms-code', [Account\LoginController::class, 'sendSmsCode'])->name('login.sms-code');
+Route::post('/login', [Account\LoginController::class, 'store'])->middleware('throttle:auth')->name('login.store');
+Route::post('/login/sms-code', [Account\LoginController::class, 'sendSmsCode'])->middleware('throttle:sms-code')->name('login.sms-code');
 Route::get('/register', [Account\RegisterController::class, 'index'])->name('register.index');
-Route::post('/register', [Account\RegisterController::class, 'store'])->name('register.store');
-Route::post('/register/sms-code', [Account\RegisterController::class, 'sendSmsCode'])->name('register.sms-code');
+Route::post('/register', [Account\RegisterController::class, 'store'])->middleware('throttle:auth')->name('register.store');
+Route::post('/register/sms-code', [Account\RegisterController::class, 'sendSmsCode'])->middleware('throttle:sms-code')->name('register.sms-code');
 
 Route::get('/forgotten', [Account\ForgottenController::class, 'index'])->name('forgotten.index');
 Route::post('/forgotten/verify_code', [Account\ForgottenController::class, 'sendVerifyCode'])
@@ -149,7 +149,7 @@ Route::prefix('account')
         // Reviews
         Route::get('/reviews', [Account\ReviewController::class, 'index'])->name('reviews.index');
         Route::get('/reviews/{review}', [Account\ReviewController::class, 'show'])->name('reviews.show');
-        Route::post('/reviews', [Account\ReviewController::class, 'store'])->name('reviews.store');
+        Route::post('/reviews', [Account\ReviewController::class, 'store'])->middleware('throttle:reviews')->name('reviews.store');
         Route::delete('/reviews/{review}', [Account\ReviewController::class, 'destroy'])->name('reviews.destroy');
 
         // Addresses
