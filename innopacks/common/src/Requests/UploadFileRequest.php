@@ -20,7 +20,11 @@ class UploadFileRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        // Documents/archives/video are only for known accounts (session
+        // customer, Sanctum token customer, or panel admin). Anonymous
+        // visitors keep image-only access via UploadImageRequest, so the
+        // storefront cannot be used as an unauthenticated file host.
+        return max(current_customer_id(), token_customer_id()) > 0 || is_admin();
     }
 
     /**

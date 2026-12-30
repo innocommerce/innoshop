@@ -402,10 +402,11 @@ class OrderRepo extends BaseRepo
             }
         }
 
-        // 3. Guest fallback: session changed, find any guest address
-        return Address::query()->where('id', $addressID)
-            ->where('customer_id', 0)
-            ->first();
+        // 3. No bound lookup: without a customer or guest_id match there is
+        // no ownership proof, so the address is never resolved. An unbound
+        // fallback here would let any caller pull arbitrary guest addresses
+        // by sequential ID (CWE-639).
+        return null;
     }
 
     /**
@@ -415,7 +416,10 @@ class OrderRepo extends BaseRepo
      */
     public static function generateOrderNumber(): string
     {
-        $number = date('Ymd').rand(10000, 99999);
+        // The number appears in guest-facing URLs, so it must not be
+        // enumerable: a CSPRNG suffix gives ~4.3 billion values per day
+        // instead of rand()'s 90,000 (CWE-330).
+        $number = date('Ymd').strtoupper(bin2hex(random_bytes(4)));
         if (! Order::query()->where(['number' => $number])->exists()) {
             return $number;
         }

@@ -10,6 +10,7 @@
 namespace InnoShop\Common\Services;
 
 use Exception;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use InnoShop\Common\Models\VerifyCode;
 use InnoShop\Common\Repositories\SmsRepo;
@@ -45,10 +46,12 @@ class SmsService
             ->where('type', $type)
             ->delete();
 
-        // Create new verification code
+        // Create new verification code. Codes are stored hashed (like the
+        // password-reset flow) so a database/settings leak cannot reveal the
+        // live OTPs; verifyCode() still accepts legacy plaintext rows.
         VerifyCode::query()->create([
             'account' => $fullPhone,
-            'code'    => $code,
+            'code'    => Hash::make((string) $code),
             'type'    => $type,
         ]);
 
@@ -73,9 +76,9 @@ class SmsService
         $fullPhone  = $callingCode.$telephone;
         $verifyCode = VerifyCode::query()
             ->where('account', $fullPhone)
-            ->where('code', $code)
             ->where('type', $type)
             ->whereNotNull('created_at')
+            ->latest('id')
             ->first();
 
         if (! $verifyCode) {
@@ -94,6 +97,24 @@ class SmsService
 
         if ($verifyCode->created_at->addMinutes($expireMinutes)->lt(now())) {
             $verifyCode->delete();
+
+            return false;
+        }
+
+        // Legacy plaintext six-digit rows remain valid until they expire; all
+        // new codes are hashed so a leaked row cannot reveal the live OTP.
+        $isLegacyCode = strlen($verifyCode->code) === 6 && ctype_digit($verifyCode->code);
+        $codeMatches  = $isLegacyCode
+            ? hash_equals($verifyCode->code, (string) $code)
+            : Hash::check((string) $code, $verifyCode->code);
+
+        if (! $codeMatches) {
+            // Count failed guesses and burn the code after five, so the
+            // 10-minute window cannot be brute-forced at request speed.
+            $verifyCode->increment('attempts');
+            if ($verifyCode->attempts >= 5) {
+                $verifyCode->delete();
+            }
 
             return false;
         }
