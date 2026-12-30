@@ -9,6 +9,7 @@
 
 namespace InnoShop\Panel\Controllers;
 
+use Carbon\CarbonInterface;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -55,7 +56,7 @@ class SystemTaskController extends BaseController
         }
 
         $queueConnection = (string) config('queue.default');
-        $queue           = $this->getQueueHealth($queueConnection);
+        $queue           = $this->getQueueHealth($queueConnection, $heartbeats['queue'] ?? null);
 
         $coverage = $this->getVisitCoverage();
 
@@ -106,14 +107,24 @@ class SystemTaskController extends BaseController
 
     /**
      * Queue health: Redis reachability, worker process liveness and job counts.
-     * A dead Horizon master expires its Redis heartbeat within 15 seconds, so
-     * `horizon_alive` reflects process death near real-time — the 5-minute
-     * queue heartbeat row above only proves the dispatch pipeline afterwards.
+     *
+     * Worker liveness has two independent signals, because neither covers the
+     * other on its own:
+     *
+     * - The Horizon master registry proves a *redis* worker fleet is alive.
+     *   It only says something when this installation actually runs on the
+     *   redis queue connection; on other drivers it is irrelevant, and a
+     *   shared Redis prefix would make it report a sibling installation's
+     *   master instead of our own.
+     * - The `queue` heartbeat row is written by the worker itself when it
+     *   executes the probe job, so a fresh row proves the whole
+     *   dispatch → dequeue → execute pipeline works, on any driver.
      *
      * @param  string  $queueConnection
+     * @param  CarbonInterface|null  $queueHeartbeatAt
      * @return array
      */
-    private function getQueueHealth(string $queueConnection): array
+    private function getQueueHealth(string $queueConnection, ?CarbonInterface $queueHeartbeatAt = null): array
     {
         $health = [
             'connection'       => $queueConnection,
@@ -122,6 +133,7 @@ class SystemTaskController extends BaseController
             'failed'           => 0,
             'redis_ok'         => true,
             'horizon_alive'    => null,
+            'workers_alive'    => null,
             'master_names'     => [],
             'can_view_horizon' => false,
         ];
@@ -129,7 +141,7 @@ class SystemTaskController extends BaseController
         $pending = null;
         try {
             $pending = Queue::size();
-            if (interface_exists(MasterSupervisorRepository::class)) {
+            if ($queueConnection === 'redis' && interface_exists(MasterSupervisorRepository::class)) {
                 $masters                 = app(MasterSupervisorRepository::class)->all();
                 $health['master_names']  = array_column($masters, 'name');
                 $health['horizon_alive'] = $masters !== [];
@@ -139,6 +151,19 @@ class SystemTaskController extends BaseController
         }
         $health['pending']          = $health['redis_ok'] ? $pending : null;
         $health['can_view_horizon'] = Gate::allows('viewHorizon');
+
+        // Worker liveness: on redis the master registry is the near-real-time
+        // signal; on every other driver the heartbeat row is the only proof
+        // that a consumer is draining the queue. No heartbeat at all means
+        // no consumer has ever proven itself — that is "down", not "unknown".
+        if (! $health['is_sync']) {
+            if ($queueConnection === 'redis' && $health['horizon_alive'] !== null) {
+                $health['workers_alive'] = $health['horizon_alive'];
+            } else {
+                $health['workers_alive'] = $queueHeartbeatAt !== null
+                    && $queueHeartbeatAt->gt(Carbon::now()->subMinutes(SystemTaskRepo::TASKS['queue']));
+            }
+        }
 
         try {
             $health['failed'] = (int) DB::table('failed_jobs')->count();

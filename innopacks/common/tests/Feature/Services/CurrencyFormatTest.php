@@ -9,7 +9,6 @@
 
 namespace InnoShop\Common\Tests\Feature\Services;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use InnoShop\Common\Libraries\Currency;
 use InnoShop\Common\Models\Currency as CurrencyModel;
 use InnoShop\Common\Models\Order;
@@ -23,7 +22,6 @@ use Tests\TestCase;
  */
 class CurrencyFormatTest extends TestCase
 {
-    use RefreshDatabase;
 
     protected function setUp(): void
     {

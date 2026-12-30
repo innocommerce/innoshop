@@ -43,6 +43,7 @@ Route::middleware(['admin_auth:admin'])
 
         Route::put('/products/{product}/active', [Controllers\ProductController::class, 'active'])->name('products.active');
         Route::get('/products/{product}/copy', [Controllers\ProductController::class, 'copy'])->name('products.copy');
+        Route::get('/products/category-options', [Controllers\ProductController::class, 'categoryOptions'])->name('products.category_options');
         Route::post('/products/bulk/update', [Controllers\ProductController::class, 'bulkUpdate'])->name('products.bulk.update');
         Route::post('/products/bulk/ai_generate', [Controllers\ProductController::class, 'bulkAIGenerate'])->name('products.bulk.ai_generate');
         Route::delete('/products/bulk/destroy', [Controllers\ProductController::class, 'bulkDestroy'])->name('products.destroy.batch');
@@ -155,6 +156,7 @@ Route::middleware(['admin_auth:admin'])
         Route::get('/settings', [Controllers\SettingController::class, 'index'])->name('settings.index');
         Route::put('/settings', [Controllers\SettingController::class, 'update'])->name('settings.update');
         Route::post('/settings/test-sms', [Controllers\SettingController::class, 'testSms'])->name('settings.test_sms');
+        Route::post('/settings/test-email', [Controllers\SettingController::class, 'testEmail'])->name('settings.test_email');
         Route::post('/settings/download-geolite2', [Controllers\SettingController::class, 'downloadGeoLite2'])->name('settings.download_geolite2');
         Route::get('/settings/geolite2-info', [Controllers\SettingController::class, 'getGeoLite2Info'])->name('settings.geolite2_info');
         Route::get('/settings/generate-txt', [Controllers\SettingController::class, 'generateTxt'])->name('settings.generate_txt');

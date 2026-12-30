@@ -541,6 +541,26 @@ class CheckoutService
     }
 
     /**
+     * Reject stale or forged quote codes before an order can be created with
+     * a zero shipping fee.
+     *
+     * @throws Throwable
+     */
+    protected function assertShippingMethodAvailable(): void
+    {
+        if ($this->checkIsVirtual()) {
+            return;
+        }
+
+        $shippingMethodCode = (string) ($this->getCheckout()?->shipping_method_code ?? '');
+        $quoteCodes         = ShippingService::getInstance()->setCheckoutService($this)->getQuoteCodes();
+
+        if ($shippingMethodCode === '' || ! in_array($shippingMethodCode, $quoteCodes, true)) {
+            throw new Exception(front_trans('checkout.shipping_method_invalid'));
+        }
+    }
+
+    /**
      * Quick confirm checkout for virtual products (skip address validation)
      * This is the core method for virtual product quick checkout
      *
@@ -574,6 +594,7 @@ class CheckoutService
     public function confirm(): mixed
     {
         $this->checkCartStockEnough();
+        $this->assertShippingMethodAvailable();
 
         DB::beginTransaction();
 

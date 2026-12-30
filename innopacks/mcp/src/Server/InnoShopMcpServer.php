@@ -11,6 +11,8 @@ namespace InnoShop\Mcp\Server;
 
 use InnoShop\Aicore\Contracts\ToolInterface;
 use InnoShop\Aicore\Services\ToolRegistry;
+use InnoShop\Aicore\Support\ToolScope;
+use InnoShop\Aicore\Tools\BaseTool;
 use InnoShop\Mcp\McpAccess;
 use InnoShop\Mcp\ShopIdentity;
 use InnoShop\Mcp\Tools\RegistryToolAdapter;
@@ -42,7 +44,7 @@ class InnoShopMcpServer extends Server
 
         $this->tools = array_map(
             fn (ToolInterface $tool) => new RegistryToolAdapter($tool),
-            array_values(McpAccess::filterTools($registry->all()))
+            array_values(McpAccess::filterTools(ToolScope::filter($registry->all(), BaseTool::SCOPE_ADMIN)))
         );
     }
 

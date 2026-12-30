@@ -24,6 +24,21 @@ class SettingRequest extends FormRequest
     }
 
     /**
+     * Treat a blank mail accent color as unset so the default can apply.
+     *
+     * @return void
+     */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->has('mail_accent_color')) {
+            return;
+        }
+
+        $color = trim((string) $this->input('mail_accent_color'));
+        $this->merge(['mail_accent_color' => $color === '' ? null : $color]);
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array
@@ -43,6 +58,10 @@ class SettingRequest extends FormRequest
         $rules['store_description']   = 'nullable|array';
         $rules['store_description.*'] = 'nullable|string';
 
+        if ($this->has('mail_accent_color')) {
+            $rules['mail_accent_color'] = ['nullable', 'regex:/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/'];
+        }
+
         return $rules;
     }
 
@@ -54,7 +73,8 @@ class SettingRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'panel_name' => panel_trans('setting.panel_name'),
+            'panel_name'         => panel_trans('setting.panel_name'),
+            'mail_accent_color'  => panel_trans('setting_email.mail_accent_color'),
         ];
     }
 
@@ -67,7 +87,8 @@ class SettingRequest extends FormRequest
     {
         return [
             'panel_name.required' => panel_trans('setting.panel_name_required'),
-            'panel_name.alpha'    => panel_trans('setting.panel_name_alpha'),
+            'panel_name.alpha'           => panel_trans('setting.panel_name_alpha'),
+            'mail_accent_color.regex'    => panel_trans('setting_email.mail_accent_color_invalid'),
         ];
     }
 }

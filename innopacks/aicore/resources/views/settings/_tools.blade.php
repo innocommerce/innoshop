@@ -57,8 +57,6 @@
       </div>
     </div>
   </div>
-
-  @includeWhen(view()->exists('mcp::settings._tools'), 'mcp::settings._tools')
 </div>
 
 @push('footer')

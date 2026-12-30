@@ -27,6 +27,7 @@ class SystemTaskRepo
         'visits-aggregate-yesterday'  => 24 * 60 + 60,
         'visits-tag-bots-weekly'      => 7 * 24 * 60 + 240,
         'visits-backfill-geo-nightly' => 24 * 60 + 240,
+        'visits-prune-nightly'        => 24 * 60 + 240,
         'geolite2-download-weekly'    => 7 * 24 * 60 + 240,
     ];
 

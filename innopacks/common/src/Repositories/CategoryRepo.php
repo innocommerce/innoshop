@@ -120,9 +120,16 @@ class CategoryRepo extends BaseRepo
     {
         $result = [];
         foreach ($categories as $category) {
+            // Prefer JOIN-selected cascader_label (no Translation models);
+            // fall back to fallbackName() for callers that still eager-load.
+            $label = $category->cascader_label ?? null;
+            if ($label === null || $label === '') {
+                $label = $category->fallbackName();
+            }
+
             $node = [
                 'value' => $category->id,
-                'label' => $category->fallbackName(),
+                'label' => $label,
             ];
             $children = $category->inlineChildren ?? collect();
             if ($children->isNotEmpty()) {

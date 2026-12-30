@@ -63,6 +63,18 @@ use Throwable;
  *      version in one hour — the 10-30 flood served ~2,000 per version
  *      per hour on 14 different stale versions.
  *
+ * The 2026-11-12 wave adapted again — residential-proxy IP rotation with
+ * one request per IP (per-IP counter flat), current-version Chrome UAs
+ * (past the stale cutoff), entry through the real hostname, still cookie-
+ * less. Its hard fingerprint is the referrer: ~96% of sessions announce
+ * the bare origin (`https://www.example.com`, no path). Real navigation
+ * never produces that shape, so:
+ *
+ *   5. Bare-origin referrer rule — a cookie-less first hit whose referrer
+ *      is exactly `scheme://host` of the entry host is a crawler. The
+ *      clean baseline saw 0-3 such rows per day; the wave carried it on
+ *      ~60k sessions in two days.
+ *
  * The verdict is memoised on the Request so the visit writer and the event
  * writer always agree and the per-IP checks run exactly once per request.
  */
@@ -84,6 +96,11 @@ class BotBehaviorClassifier
     public const BRAND_UA_BURST = 'ua_burst';
 
     /**
+     * Brand code for crawlers announcing a bare same-origin referrer.
+     */
+    public const BRAND_BARE_REF = 'bare_ref';
+
+    /**
      * Reason recorded for a client that exceeded the cookie-less burst limit.
      */
     public const REASON_COOKIELESS_BURST = 'cookieless_burst';
@@ -97,6 +114,11 @@ class BotBehaviorClassifier
      * Reason recorded for a stale-UA version burst.
      */
     public const REASON_STALE_UA_BURST = 'stale_ua_burst';
+
+    /**
+     * Reason recorded for a bare same-origin referrer.
+     */
+    public const REASON_BARE_ORIGIN_REFERRER = 'bare_origin_referrer';
 
     /**
      * Request attribute holding the memoised verdict.
@@ -166,6 +188,10 @@ class BotBehaviorClassifier
             return $verdict;
         }
 
+        if (($verdict = $this->bareReferrerVerdict($request)) !== null) {
+            return $verdict;
+        }
+
         if (($verdict = $this->staleUaBurstVerdict($request)) !== null) {
             return $verdict;
         }
@@ -226,6 +252,59 @@ class BotBehaviorClassifier
             'brand'    => self::BRAND_HOST,
             'category' => BotClassifier::categoryOf(self::BRAND_HOST),
             'reason'   => self::REASON_INVALID_HOST,
+        ];
+    }
+
+    /**
+     * Rule: a cookie-less first hit whose referrer stops at the bare origin.
+     *
+     * The 2026-11-12 wave rotated residential-proxy IPs (one request each,
+     * so the per-IP counter never moved) while serving current-version
+     * Chrome UAs (past the stale-UA cutoff) through the real hostname. Its
+     * one hard fingerprint: ~96% of sessions announced the referrer as the
+     * bare origin — `https://www.example.com` with no path, no slash — a
+     * hard-coded script value. Real navigation can never produce it: same
+     * site referrers carry the full page URL, address-bar and bookmark
+     * entries carry no referrer at all, and a cross-origin origin-only
+     * referrer names the *referring* site, never this one.
+     *
+     * Stateless — no counters, no cache. Calibrated against the clean
+     * 2026-10 baseline: 0-3 such rows per day, all of them customer-less.
+     */
+    protected function bareReferrerVerdict(Request $request): ?array
+    {
+        if (! config('innoshop.visit_bot.bare_referrer_enabled', true)) {
+            return null;
+        }
+
+        $referrer = (string) $request->headers->get('referer');
+        if ($referrer === '') {
+            return null;
+        }
+
+        $parts = parse_url($referrer);
+        if ($parts === false || empty($parts['host'])) {
+            return null;
+        }
+
+        // Only the site's own bare origin is the fingerprint. A bare
+        // *foreign* origin (https://www.google.com) is what browsers send
+        // under strict-origin-when-cross-origin — real visitors.
+        if (strcasecmp((string) $parts['host'], (string) $request->getHost()) !== 0) {
+            return null;
+        }
+
+        // A same-site referrer with a path is a genuine in-site jump
+        // ("https://www.example.com/" included) — never flagged.
+        if (($parts['path'] ?? '') !== '') {
+            return null;
+        }
+
+        return [
+            'is_bot'   => true,
+            'brand'    => self::BRAND_BARE_REF,
+            'category' => BotClassifier::categoryOf(self::BRAND_BARE_REF),
+            'reason'   => self::REASON_BARE_ORIGIN_REFERRER,
         ];
     }
 

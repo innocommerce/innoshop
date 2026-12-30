@@ -9,7 +9,6 @@
 
 namespace InnoShop\Common\Tests\Feature\Services;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use InnoShop\Common\Services\VisitStatisticsService;
@@ -17,7 +16,6 @@ use Tests\TestCase;
 
 class VisitStatisticsBotFilterTest extends TestCase
 {
-    use RefreshDatabase;
 
     private Carbon $date;
 

@@ -11,6 +11,7 @@ namespace InnoShop\Restapi\Services;
 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use InnoShop\Common\Models\MediaFile;
 use InnoShop\Common\Requests\UploadFileRequest;
 use InnoShop\Common\Requests\UploadImageRequest;
 use InnoShop\Common\Services\FileSecurityValidator;
@@ -42,12 +43,17 @@ class UploadService extends BaseService
         $filePath   = $file->store("/{$type}", 'media');
         $storageKey = StorageService::storageKey($filePath);
 
-        $this->registerMediaFile($file, $storageKey);
+        $mediaFile = $this->registerMediaFile($file, $storageKey);
+
+        // Answer with the row's final key: a post-processor that runs inside
+        // registration (a plugin optimizing the upload) may relocate the row,
+        // and the client must receive the key that is actually live (#175).
+        $returnKey = $mediaFile?->storage_key ?? $storageKey;
 
         return [
-            'url'        => storage_url($storageKey),
-            'origin_url' => storage_url($storageKey),
-            'value'      => $storageKey,
+            'url'        => storage_url($returnKey),
+            'origin_url' => storage_url($returnKey),
+            'value'      => $returnKey,
         ];
     }
 
@@ -79,7 +85,7 @@ class UploadService extends BaseService
      * simply "no poster row", which the operator can backfill later via
      * `php artisan media:generate-posters` (#291).
      */
-    protected function registerMediaFile($file, string $storageKey): void
+    protected function registerMediaFile($file, string $storageKey): ?MediaFile
     {
         $mediaFile = null;
         try {
@@ -104,6 +110,8 @@ class UploadService extends BaseService
                 ]);
             }
         }
+
+        return $mediaFile;
     }
 
     /**

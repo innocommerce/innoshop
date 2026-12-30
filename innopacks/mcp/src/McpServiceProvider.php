@@ -22,6 +22,10 @@ class McpServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom($this->basePath.'resources/views', 'mcp');
         $this->loadTranslationsFrom($this->basePath.'lang', 'mcp');
+
+        // Shared per-request holder for the supplier a /supplier/mcp token
+        // resolves to: the middleware sets it, supplier tools read it.
+        $this->app->singleton(McpSupplierContext::class);
     }
 
     public function boot(): void

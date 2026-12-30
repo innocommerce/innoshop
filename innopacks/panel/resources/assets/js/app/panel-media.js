@@ -63,7 +63,9 @@ export default {
       shadeClose: false,
       shade: 0.8,
       area: ["90%", "90%"],
-      content: `${urls.panel_base}/media/iframe?type=${finalOptions.type}&multiple=${finalOptions.multiple ? "1" : "0"}`,
+      content: `${urls.panel_base}/media/iframe?type=${finalOptions.type}&multiple=${finalOptions.multiple ? "1" : "0"}${
+        finalOptions.scope ? `&scope=${encodeURIComponent(finalOptions.scope)}` : ""
+      }`,
     });
   }
 };

@@ -14,12 +14,12 @@ use Illuminate\Cache\RateLimiter;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Route;
 use InnoShop\Common\Models\Customer;
 use InnoShop\Common\Models\Order;
 use InnoShop\Common\Models\Order\Item;
 use InnoShop\Front\FrontServiceProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 /**

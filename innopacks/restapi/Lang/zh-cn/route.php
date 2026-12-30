@@ -8,7 +8,8 @@
  */
 
 return [
-    'title'        => 'Restapi',
-    'media_index'  => '文件管理器列表',
-    'media_iframe' => '文件管理器 iframe',
+    'title'             => 'Restapi',
+    'media_index'       => '文件管理器列表',
+    'media_iframe'      => '文件管理器 iframe',
+    'token_not_allowed' => '该 Token 不允许访问商城 API。',
 ];

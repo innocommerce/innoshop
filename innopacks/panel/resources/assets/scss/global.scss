@@ -257,11 +257,11 @@ body {
 
   .right-tool {
     .header-item {
-      cursor: pointer;
       padding: 0 10px;
+      .dropdown-toggle {
+        cursor: pointer;
+      }
       &:hover {
-        background-color: #f5f5f5;
-
         .dropdown-menu {
           display: block;
           position: absolute;
@@ -330,6 +330,12 @@ body {
     margin-right: 1.2rem;
     font-weight: bold;
     font-size: 14px;
+
+    // 卡片头内的 tabs 不继承标题粗体，保持与内容区常规 tab 一致
+    .card-header-tabs .nav-link,
+    .card-header-tabs .nav-link.active {
+      font-weight: 400;
+    }
   }
 }
 
@@ -556,7 +562,8 @@ body {
 
         &.active {
           color: $primary !important;
-          // background-color: #e4eff7 !important;
+          background-color: transparent;
+          box-shadow: none;
         }
 
         &::after {

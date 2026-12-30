@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         colors="false"
+>
+    <testsuites>
+        <!-- 纯单元测试（不启动 Laravel、不连库）。Feature/ 目录的测试需要完整应用
+             引导，本包暂未配置沙箱引导，先不纳入默认套件。 -->
+        <testsuite name="Controllers">
+            <directory>tests/Controllers</directory>
+        </testsuite>
+        <testsuite name="Middleware">
+            <directory>tests/Middleware</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <!--
+          铁律（2026-12-08 事故后立，与 plugins/PageBuilder/phpunit.xml 同款）：
+          从包目录跑 phpunit 时，Laravel Application::inferBasePath() 会按 composer
+          加载器目录推断应用根，可能引导站点真实 app + .env（mysql 站点库）。
+          这两行 env 把任何潜在的数据库引导强制覆盖为内存 sqlite（Dotenv 不可变
+          模式不覆盖已存在的真实 env）。Controllers/Middleware 套件本身是纯单元
+          测试不碰库，此配置是防御性双锁的第二把锁。
+        -->
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
+    </php>
+</phpunit>

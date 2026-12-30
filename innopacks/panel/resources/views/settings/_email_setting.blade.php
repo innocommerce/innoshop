@@ -1,5 +1,27 @@
 <!-- Email Settings -->
 <div class="tab-pane fade" id="tab-setting-email">
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="card-title mb-0">{{ __('panel/setting_email.mail_appearance') }}</h5>
+      <p class="text-muted small mb-0">{{ __('panel/setting_email.mail_appearance_desc') }}</p>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <label class="form-label">{{ __('panel/setting_email.mail_accent_color') }}</label>
+          <div class="d-flex align-items-center gap-2">
+            <input type="color" id="mail-accent-picker" class="form-control form-control-color"
+                   value="{{ mail_accent_color() }}" title="{{ __('panel/setting_email.mail_accent_color') }}">
+            <input type="text" name="mail_accent_color" class="form-control"
+                   value="{{ old('mail_accent_color', mail_accent_color()) }}"
+                   placeholder="#944FE8" maxlength="7">
+          </div>
+          <p class="text-muted small mb-0 mt-1">{{ __('panel/setting_email.mail_accent_color_desc') }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Email Engine Settings -->
   <div class="card mb-4">
     <div class="card-header">
@@ -45,6 +67,14 @@
         </div>
         <div class="row">
           <div class="col-md-6">
+            <x-common-form-input title="{{ __('panel/setting_email.mail_from_address') }}" name="mail_from_address"
+                               value="{{ old('mail_from_address', system_setting('mail_from_address')) }}"
+                               placeholder="{{ __('panel/setting_email.mail_from_address_placeholder') }}"/>
+            <p class="text-muted small mb-0 mt-1">{{ __('panel/setting_email.mail_from_address_desc') }}</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
             @php($emailEncryptionType=[["code"=>"SSL","name"=>"SSL","value"=>"SSL"],["code"=>"TLS","name"=>"TLS","value"=>"TLS"],])
             <x-common-form-select title="{{ __('panel/setting_email.smtp_encryption') }}"
                                 name="smtp_encryption" :options="$emailEncryptionType" key="code"
@@ -56,6 +86,33 @@
             <x-common-form-input title="{{ __('panel/setting_email.smtp_timeout') }}" name="smtp_timeout"
                                value="{{ old('smtp_timeout', system_setting('smtp_timeout', 5)) }}"
                                placeholder="{{ __('panel/setting_email.smtp_timeout') }}"/>
+          </div>
+        </div>
+
+        <!-- Email Test Section -->
+        <div class="card mt-4">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">
+              <i class="bi bi-send"></i> {{ __('panel/setting_email.email_test') }}
+            </h5>
+            <button type="button" class="btn btn-primary btn-sm" id="email-test-btn" onclick="testEmail()">
+              <i class="bi bi-send"></i> {{ __('panel/setting_email.email_test_send') }}
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="row align-items-end">
+              <div class="col-md-6">
+                <label class="form-label">{{ __('panel/setting_email.email_test_recipient') }}</label>
+                <input type="text" class="form-control" id="email-test-email"
+                       placeholder="{{ __('panel/setting_email.email_test_recipient_placeholder') }}" maxlength="100">
+                <p class="text-muted small mb-0 mt-1">{{ __('panel/setting_email.email_test_desc') }}</p>
+              </div>
+            </div>
+            <div class="row mt-3">
+              <div class="col-md-12">
+                <div id="email-test-result"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -253,5 +310,53 @@
     popupCustomSwitch.on('change', togglePopupCustomFields);
     togglePopupCustomFields();
   });
+
+  // Email Test Function — tries the SMTP settings currently on screen
+  function testEmail() {
+    const $btn = $('#email-test-btn');
+    const $result = $('#email-test-result');
+    const email = $('#email-test-email').val().trim();
+
+    if (!email) {
+      $result.html('<div class="alert alert-danger mb-0"><i class="bi bi-exclamation-circle"></i> {{ __('panel/setting_email.email_test_recipient_required') }}</div>');
+      return;
+    }
+
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> {{ __('panel/setting_email.email_test_sending') }}');
+    $result.html('');
+
+    $.ajax({
+      url: '{{ panel_route("settings.test_email") }}',
+      method: 'POST',
+      data: {
+        email: email,
+        smtp_host: $('input[name="smtp_host"]').val(),
+        smtp_port: $('input[name="smtp_port"]').val(),
+        smtp_username: $('input[name="smtp_username"]').val(),
+        smtp_password: $('input[name="smtp_password"]').val(),
+        smtp_encryption: $('select[name="smtp_encryption"]').val(),
+        smtp_timeout: $('input[name="smtp_timeout"]').val(),
+        mail_from_address: $('input[name="mail_from_address"]').val(),
+        _token: '{{ csrf_token() }}'
+      },
+      success: function(response) {
+        if (response.success) {
+          $result.html('<div class="alert alert-success mb-0"><i class="bi bi-check-circle"></i> ' + response.message + '</div>');
+        } else {
+          $result.html('<div class="alert alert-danger mb-0"><i class="bi bi-exclamation-circle"></i> ' + response.message + '</div>');
+        }
+      },
+      error: function(xhr) {
+        let message = '{{ __('panel/setting_email.email_test_failed', ['message' => '']) }}';
+        if (xhr.responseJSON && xhr.responseJSON.message) {
+          message = xhr.responseJSON.message;
+        }
+        $result.html('<div class="alert alert-danger mb-0"><i class="bi bi-exclamation-circle"></i> ' + message + '</div>');
+      },
+      complete: function() {
+        $btn.prop('disabled', false).html('<i class="bi bi-send"></i> {{ __('panel/setting_email.email_test_send') }}');
+      }
+    });
+  }
 </script>
 @endpush

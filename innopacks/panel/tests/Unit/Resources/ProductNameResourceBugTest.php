@@ -9,7 +9,6 @@
 
 namespace InnoShop\Panel\Tests\Unit\Resources;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use InnoShop\Common\Models\Brand;
 use InnoShop\Common\Models\Product;
@@ -19,7 +18,6 @@ use InnoShop\Panel\Resources\ProductNameResource;
 
 class ProductNameResourceBugTest extends TestCase
 {
-    use RefreshDatabase;
 
     public function test_product_name_resource_handles_missing_relation_product()
     {

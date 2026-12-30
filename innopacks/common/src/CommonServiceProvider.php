@@ -9,7 +9,10 @@
 
 namespace InnoShop\Common;
 
+use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\ServiceProvider;
 use InnoShop\Common\Components\Base;
@@ -17,6 +20,8 @@ use InnoShop\Common\Components\Forms;
 use InnoShop\Common\Console\Commands;
 use InnoShop\Common\Jobs\QueueHeartbeatJob;
 use InnoShop\Common\Repositories\SystemTaskRepo;
+use InnoShop\Common\Services\Inbox\DefaultInboxRules;
+use InnoShop\Common\Services\Inbox\InboxService;
 use InnoShop\Common\Services\MediaLookupRegistry;
 use InnoShop\Common\Services\Notification\NotificationEventSubscriber;
 use InnoShop\Common\Services\StorageService;
@@ -36,6 +41,9 @@ class CommonServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->loadViewsFrom($this->basePath.'resources/views', 'common');
+        $this->loadTranslationsFrom($this->basePath.'lang', 'common_inbox');
+        $this->loadTranslationsFrom($this->basePath.'lang', 'Common');
+        $this->registerInboxHooks();
         $this->app->singleton(StorageService::class);
 
         // Scoped, not singleton — array-style cache of MediaFile rows that
@@ -58,6 +66,7 @@ class CommonServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerMigrations();
         $this->registerCommands();
+        $this->registerDatabaseGuardCommands();
         $this->registerSchedules();
         $this->loadMailSettings();
         $this->loadViewComponents();
@@ -65,6 +74,144 @@ class CommonServiceProvider extends ServiceProvider
         $this->registerTopbarAnnouncements();
         $this->registerNotificationListeners();
         $this->registerUrlRedirects();
+        $this->registerInboxFoundation();
+    }
+
+    /**
+     * Register cross-portal inbox routes (idempotent via Route::has inside the
+     * route file, so route:cache and repeated registration stay safe).
+     */
+    public function registerInboxRoutes(): void
+    {
+        if ($this->app->bound('common.inbox.routes_registered')) {
+            return;
+        }
+        $this->app->instance('common.inbox.routes_registered', true);
+
+        $this->loadRoutesFrom($this->basePath.'routes/inbox.php');
+    }
+
+    /**
+     * Inbox defaults, storage listeners and blade hooks work in pure CE without
+     * `notify` or `supplier` packages. Blade callbacks soft-check auth + routes
+     * and swallow storage errors so unmigrated / minimal installs never 500.
+     */
+    private function registerInboxFoundation(): void
+    {
+        DefaultInboxRules::registerListeners($this->app);
+        $this->registerInboxRoutes();
+
+        Blade::component('common::components.inbox-bell', 'common-inbox-bell');
+    }
+
+    private function registerInboxHooks(): void
+    {
+        if ($this->app->bound('common.inbox.blade_hooks_registered')) {
+            return;
+        }
+        $this->app->instance('common.inbox.blade_hooks_registered', true);
+
+        if (function_exists('listen_hook_filter')) {
+            listen_hook_filter('panel.component.sidebar.menus', static function ($menus) {
+                try {
+                    if (! is_array($menus) || ! auth('admin')->check() || ! Route::has('panel.inbox.index')) {
+                        return $menus;
+                    }
+
+                    foreach ($menus as $menu) {
+                        if (($menu['route'] ?? '') === 'inbox.index') {
+                            return $menus;
+                        }
+                    }
+
+                    array_splice($menus, min(1, count($menus)), 0, [[
+                        'key'      => 'inbox_center',
+                        'route'    => 'inbox.index',
+                        'title'    => __('common_inbox::inbox.menu_title'),
+                        'icon'     => 'bi-bell',
+                        'module'   => 'overview',
+                        'prefixes' => ['inbox'],
+                        'public'   => true,
+                        'badge'    => self::inboxMenuBadge(auth('admin')->user()),
+                    ]]);
+                } catch (\Throwable $e) {
+                    // Personal inbox menu must never break navigation.
+                }
+
+                return $menus;
+            }, 20);
+
+            listen_hook_filter('supplier.component.sidebar.menus', static function ($menus) {
+                try {
+                    $supplier = function_exists('current_supplier') ? current_supplier() : null;
+                    if (! is_array($menus) || ! $supplier || ! Route::has('supplier.inbox.index')) {
+                        return $menus;
+                    }
+
+                    foreach ($menus as $menu) {
+                        if (($menu['route'] ?? '') === 'inbox.index') {
+                            return $menus;
+                        }
+                    }
+
+                    array_splice($menus, min(1, count($menus)), 0, [[
+                        'route'  => 'inbox.index',
+                        'title'  => __('common_inbox::inbox.menu_title'),
+                        'icon'   => 'bi-bell',
+                        'public' => true,
+                        'badge'  => self::inboxMenuBadge($supplier),
+                    ]]);
+                } catch (\Throwable $e) {
+                    // Personal inbox menu must never break navigation.
+                }
+
+                return $menus;
+            }, 20);
+        }
+
+        if (! function_exists('listen_blade_insert')) {
+            return;
+        }
+
+        listen_blade_insert('panel.header.toolbar.start', function ($data) {
+            try {
+                if (! auth('admin')->check() || ! Route::has('panel.inbox.index')) {
+                    return '';
+                }
+
+                return view('common::components.inbox-bell', ['portal' => 'panel'])->render();
+            } catch (\Throwable $e) {
+                return '';
+            }
+        }, 20);
+
+        listen_blade_insert('supplier.header.toolbar.start', function ($data) {
+            try {
+                $hasSupplier = function_exists('current_supplier') && current_supplier();
+                if (! $hasSupplier || ! Route::has('supplier.inbox.index')) {
+                    return '';
+                }
+
+                return view('common::components.inbox-bell', ['portal' => 'supplier'])->render();
+            } catch (\Throwable $e) {
+                return '';
+            }
+        }, 20);
+    }
+
+    private static function inboxMenuBadge($user): int|string
+    {
+        try {
+            $count = app(InboxService::class)->unreadCount($user);
+        } catch (\Throwable $e) {
+            return '';
+        }
+
+        if ($count <= 0) {
+            return '';
+        }
+
+        return $count > 99 ? '99+' : $count;
     }
 
     /**
@@ -134,7 +281,9 @@ class CommonServiceProvider extends ServiceProvider
             $this->commands([
                 Commands\UpdateCountries::class,
                 Commands\UpdateStates::class,
+                Commands\UpdateDivisions::class,
                 Commands\PublishFrontTheme::class,
+                Commands\UseTheme::class,
                 Commands\MigrateProductImages::class,
                 Commands\NormalizeLocales::class,
                 Commands\MigrateImagePaths::class,
@@ -153,6 +302,50 @@ class CommonServiceProvider extends ServiceProvider
                 Commands\PruneVisits::class,
                 Commands\AddUrlRedirect::class,
             ]);
+        }
+    }
+
+    /**
+     * Take over the destructive database commands (migrate:fresh /
+     * migrate:refresh / migrate:reset / migrate:rollback / db:wipe /
+     * migrate --schema-path) with the DBGuard classes.
+     *
+     * WHY NOT $this->commands([...])
+     *   The framework registers its own migrate commands through
+     *   Artisan::starting callbacks, which run while the console application
+     *   is being constructed. A provider callback registered earlier would
+     *   therefore be overwritten by the framework one. Kernel::addCommands()
+     *   puts the commands into the kernel's command list, which is resolved
+     *   *after* that construction — so ours wins the name clash and really
+     *   replaces the framework command.
+     *
+     * WHY NOT afterResolving(ConsoleKernel::class)
+     *   The console kernel is resolved by the artisan entry point BEFORE the
+     *   providers boot, so an afterResolving callback registered during boot
+     *   never fires. The kernel instance is fetched from the container here
+     *   instead — it is already there in console mode.
+     *
+     * @return void
+     */
+    private function registerDatabaseGuardCommands(): void
+    {
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+
+        $guardCommands = [
+            Commands\DBGuard\MigrateFreshGuard::class,
+            Commands\DBGuard\MigrateRefreshGuard::class,
+            Commands\DBGuard\MigrateResetGuard::class,
+            Commands\DBGuard\MigrateRollbackGuard::class,
+            Commands\DBGuard\DbWipeGuard::class,
+            Commands\DBGuard\MigrateSchemaPathGuard::class,
+        ];
+
+        $kernel = $this->app->make(ConsoleKernel::class);
+
+        if (method_exists($kernel, 'addCommands')) {
+            $kernel->addCommands($guardCommands);
         }
     }
 
@@ -253,13 +446,22 @@ class CommonServiceProvider extends ServiceProvider
         }
 
         $storeMailAddress = system_setting('email', '');
+        $smtpUsername     = system_setting('smtp_username');
 
         Config::set('mail.default', $mailEngine);
-        Config::set('mail.from.address', $storeMailAddress);
-        Config::set('mail.from.name', config('app.name'));
+        Config::set('mail.from.name', $this->mailFromName());
+
+        // The sender address is configurable on its own: mail providers only
+        // accept a From address that is a verified sender on their side, and
+        // that address does not have to be the SMTP login. Falls back to the
+        // SMTP username (smtp) or the store contact email (other engines).
+        $fromAddress = trim((string) system_setting('mail_from_address', ''));
+        if ($fromAddress === '') {
+            $fromAddress = $mailEngine === 'smtp' ? $smtpUsername : $storeMailAddress;
+        }
+        Config::set('mail.from.address', $fromAddress);
 
         if ($mailEngine == 'smtp') {
-            $smtpUsername = system_setting('smtp_username');
             Config::set('mail.mailers.smtp', [
                 'transport'  => 'smtp',
                 'host'       => system_setting('smtp_host'),
@@ -269,8 +471,39 @@ class CommonServiceProvider extends ServiceProvider
                 'password'   => system_setting('smtp_password'),
                 'timeout'    => (int) system_setting('smtp_timeout', 60),
             ]);
-            Config::set('mail.from.address', $smtpUsername);
         }
+    }
+
+
+    /**
+     * Sender name for outgoing mail. Read the default-locale store name
+     * directly: this runs while the provider boots, before the session exists,
+     * so front_store_name() cannot be used here.
+     *
+     * @return string
+     */
+    private function mailFromName(): string
+    {
+        $configured = system_setting('store_name', '');
+        $locale     = (string) system_setting('front_locale', config('app.locale', 'en'));
+        $name       = '';
+
+        if (is_array($configured)) {
+            $name = trim(strip_tags((string) ($configured[$locale] ?? '')));
+            if ($name === '') {
+                foreach ($configured as $value) {
+                    $value = trim(strip_tags((string) $value));
+                    if ($value !== '') {
+                        $name = $value;
+                        break;
+                    }
+                }
+            }
+        } else {
+            $name = trim(strip_tags((string) $configured));
+        }
+
+        return $name !== '' ? $name : (string) config('app.name', 'InnoShop');
     }
 
     /**

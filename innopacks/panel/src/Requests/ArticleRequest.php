@@ -48,6 +48,8 @@ class ArticleRequest extends FormRequest
             'viewed'     => 'integer',
             'image'      => 'nullable|string|max:500',
             'active'     => 'boolean',
+            // 发布日期：可反选之前的时间补发历史文章（chuanmao/tickets#90）
+            'published_at' => 'nullable|date',
 
             "translations.$defaultLocale.locale"  => 'required',
             "translations.$defaultLocale.title"   => 'required',
@@ -84,7 +86,8 @@ class ArticleRequest extends FormRequest
         $defaultLocale = setting_locale_code();
 
         return [
-            'catalog_id' => trans('panel/article.catalog'),
+            'catalog_id'   => trans('panel/article.catalog'),
+            'published_at' => trans('panel/article.published_at'),
 
             "translations.$defaultLocale.locale"  => trans('panel/article.locale'),
             "translations.$defaultLocale.title"   => trans('panel/article.title'),
@@ -124,6 +127,10 @@ class ArticleRequest extends FormRequest
             'image' => [
                 'description' => 'Featured image path or URL (max 500).',
                 'example'     => 'static/uploads/article/cover.jpg',
+            ],
+            'published_at' => [
+                'description' => 'Publish date-time shown on the storefront (backdatable). Omit or leave empty to fall back to created_at.',
+                'example'     => '2025-01-15 09:30:00',
             ],
             "translations.$locale.locale" => [
                 'description' => 'Locale code for this translation.',

@@ -1,0 +1,119 @@
+// 通用站内信（common 收件箱）样式：顶栏铃铛下拉与收件箱列表页。
+// 由 Panel 贡献区（scss/panel/app.scss）与 Supplier 主 SCSS 入口共同引入，编译进两端 CSS bundle。
+
+.inbox-bell-wrap {
+  margin-right: 16px;
+
+  .min-width-0 {
+    min-width: 0;
+  }
+
+  .inbox-bell-btn {
+    min-width: 0 !important;
+    width: auto !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    display: inline-flex;
+    align-items: center;
+    color: inherit !important;
+    box-shadow: none;
+
+    &:hover,
+    &:focus {
+      color: inherit !important;
+      box-shadow: none;
+    }
+
+    .bi-bell {
+      font-size: 20px;
+      line-height: 1;
+      display: block;
+    }
+  }
+
+  .inbox-bell-icon {
+    line-height: 0 !important;
+    height: 20px;
+  }
+
+  // Panel 主题对 .badge 设置了 position/transform 等规则，须以更高特异性 + !important 锁定角标位置。
+  .inbox-bell-btn .inbox-bell-badge {
+    position: absolute !important;
+    top: -5px !important;
+    left: 12px !important;
+    right: auto !important;
+    font-size: 10px !important;
+    padding: 2px 5px !important;
+    line-height: 1.2 !important;
+    pointer-events: none;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  // 悬停展开由 JS hover-intent 控制（切 .show + 关闭延迟），兼容斜向指针移动；
+  // 定位显式写死，避免被顶栏 hover 规则或 flex 静态对齐推偏。
+  .inbox-bell-menu {
+    top: 100%;
+    right: 0;
+    bottom: auto;
+    left: auto;
+    margin-top: 6px;
+    width: 320px;
+    max-width: calc(100vw - 24px);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .inbox-bell-list {
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  .inbox-bell-item {
+    white-space: normal;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  }
+
+  .inbox-bell-item--unread {
+    background-color: rgba(13, 110, 253, 0.05);
+
+    &:hover {
+      background-color: rgba(13, 110, 253, 0.09);
+    }
+  }
+
+  .inbox-bell-text-dark {
+    color: #212529;
+  }
+
+  .inbox-bell-summary {
+    color: #6c757d !important;
+  }
+
+  .inbox-bell-time {
+    font-size: 11px;
+    color: #adb5bd !important;
+  }
+
+  .inbox-bell-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: transparent;
+
+    &.is-unread {
+      background-color: #dc3545;
+    }
+  }
+}
+
+.inbox-page {
+  .inbox-row-unread {
+    background-color: rgba(13, 110, 253, 0.04);
+  }
+
+  .min-width-0 {
+    min-width: 0;
+  }
+}

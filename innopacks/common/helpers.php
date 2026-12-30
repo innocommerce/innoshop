@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Session;
+use InnoShop\Common\Console\Commands\DBGuard\DatabaseResetOptIn;
 use InnoShop\Common\Libraries\ApiHook;
 use InnoShop\Common\Libraries\Currency;
 use InnoShop\Common\Libraries\ViewHook;
@@ -45,21 +46,18 @@ if (! function_exists('load_settings')) {
             return;
         }
 
-        // The memo cannot be the config key alone: under `config:cache` the
-        // cached file bakes a stale `inno` snapshot, and a guard on it would
-        // early-return on that snapshot forever — every system_setting() read
-        // then keeps serving it while the database moves on (the "MCP toggle
+        // The memo cannot be the config key itself: under `config:cache` the
+        // cached file bakes a stale `inno` snapshot, and this guard would
+        // early-return on it forever — every system_setting() read then keeps
+        // serving the snapshot while the database moves on (the "MCP toggle
         // never turns on" regression). Memoize on a container binding instead:
         // it lives per request (never cached), so the stale snapshot is
         // overwritten with fresh rows on the first call of every request.
-        // The snapshot still has to be present, though: clearing config('inno')
-        // is how a caller asks for a reload (the AI provider boots before the
-        // packs that load the settings and clears the key for exactly that).
-        if (app()->bound('innoshop.settings.loaded') && config('inno') !== null) {
+        if (app()->bound('innocms.settings.loaded')) {
             return;
         }
 
-        app()->instance('innoshop.settings.loaded', true);
+        app()->instance('innocms.settings.loaded', true);
 
         try {
             $result = SettingRepo::getInstance()->groupedSettings();
@@ -169,6 +167,26 @@ if (! function_exists('front_store_name')) {
         $name = trim(strip_tags($name));
 
         return $name !== '' ? $name : (string) config('app.name', 'InnoShop');
+    }
+}
+
+if (! function_exists('mail_accent_color')) {
+    /**
+     * Accent color for outgoing mail buttons and the header rule.
+     * Accepts #RGB or #RRGGBB. Invalid or empty values keep the default mail purple.
+     */
+    function mail_accent_color(): string
+    {
+        $color = strtoupper(trim((string) system_setting('mail_accent_color', '')));
+        if (preg_match('/^#([0-9A-F]{3}|[0-9A-F]{6})$/', $color) !== 1) {
+            return '#944FE8';
+        }
+
+        if (strlen($color) === 4) {
+            return '#'.$color[1].$color[1].$color[2].$color[2].$color[3].$color[3];
+        }
+
+        return $color;
     }
 }
 
@@ -616,11 +634,12 @@ if (! function_exists('front_lang_path_codes')) {
 if (! function_exists('pure_route_name')) {
     /**
      * @return string
-     * @throws Exception
      */
     function pure_route_name(): string
     {
-        $name = request()->route()->getName();
+        // Error pages render the front layout without a matched route,
+        // so request()->route() can be null.
+        $name = request()->route()?->getName() ?? '';
 
         return str_replace([locale_code().'.front.', 'front.'], '', $name);
     }
@@ -2123,4 +2142,19 @@ if (! function_exists('geo_location_lines')) {
             trim((string) $loc['region_name']),
         ]));
     }
+}
+
+/**
+ * Snapshot the "allow database reset" opt-in for the database guard.
+ *
+ * This file is loaded through composer's autoload "files" section, which runs
+ * when vendor/autoload.php is required — that is BEFORE the framework parses
+ * .env. Laravel's Dotenv puts .env values into the process environment, so a
+ * plain getenv() call later on can not tell "set by the operator" from "set in
+ * .env". Capturing the value here keeps only the real process environment.
+ *
+ * @see DatabaseResetOptIn
+ */
+if (class_exists(DatabaseResetOptIn::class)) {
+    DatabaseResetOptIn::capture();
 }

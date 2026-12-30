@@ -82,9 +82,9 @@
             <span class="badge text-bg-warning">{{ __('panel/system_task.queue_sync_badge') }}</span>
           @elseif (! $queue['redis_ok'])
             <span class="badge text-bg-danger">{{ __('panel/system_task.queue_redis_down') }}</span>
-          @elseif ($queue['horizon_alive'] === false)
+          @elseif ($queue['workers_alive'] === false)
             <span class="badge text-bg-danger">{{ __('panel/system_task.queue_workers_down') }}</span>
-          @elseif ($queue['horizon_alive'])
+          @elseif ($queue['workers_alive'])
             <span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i>{{ __('panel/system_task.queue_workers_running') }}</span>
           @endif
           <span class="badge text-bg-light text-dark border font-monospace">{{ $queue['connection'] }}</span>
@@ -95,7 +95,7 @@
         <div class="alert alert-danger py-2 px-3 small mb-3">
           <i class="bi bi-x-octagon me-1"></i>{{ __('panel/system_task.queue_redis_down_hint') }}
         </div>
-        @elseif ($queue['horizon_alive'] === false && ! $queue['is_sync'])
+        @elseif ($queue['workers_alive'] === false && ! $queue['is_sync'])
         <div class="alert alert-danger py-2 px-3 small mb-3">
           <i class="bi bi-exclamation-octagon me-1"></i>{{ __('panel/system_task.queue_workers_down_hint') }}
         </div>

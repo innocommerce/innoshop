@@ -9,6 +9,7 @@
 
 use Illuminate\Support\Facades\Route;
 use InnoShop\Restapi\FrontApiControllers;
+use InnoShop\Restapi\Middleware\EnsureFrontApiTokenAllowed;
 
 Route::get('/', [FrontApiControllers\HomeController::class, 'base'])->name('home.base');
 Route::get('/settings', [FrontApiControllers\SettingController::class, 'index'])->name('settings.index');
@@ -38,7 +39,7 @@ Route::get('/states', [FrontApiControllers\StateController::class, 'index'])->na
 Route::get('/checkout/billing_methods', [FrontApiControllers\CheckoutController::class, 'billingMethods'])->name('checkout.billing_methods');
 Route::post('/checkout/quick_confirm', [FrontApiControllers\CheckoutController::class, 'quickConfirm'])->name('checkout.quick_confirm');
 
-Route::middleware(['auth:sanctum'])->group(function () {
+Route::middleware(['auth:sanctum', EnsureFrontApiTokenAllowed::class])->group(function () {
 
     Route::post('/upload/images', [FrontApiControllers\UploadController::class, 'images'])->name('upload.images');
     Route::post('/upload/files', [FrontApiControllers\UploadController::class, 'files'])->name('upload.files');

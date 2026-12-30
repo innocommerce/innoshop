@@ -37,7 +37,7 @@
         @if($item->author)
           <div class="blog-author"><i class="bi bi-person"></i> {{ $item->author }}</div>
         @endif
-        <div class="blog-created"><i class="bi bi-clock"></i> {{ $item->created_at->format('Y-m-d') }}</div>
+        <div class="blog-created"><i class="bi bi-clock"></i> {{ $item->publish_date->format('Y-m-d') }}</div>
       </div>
     </div>
   </div>

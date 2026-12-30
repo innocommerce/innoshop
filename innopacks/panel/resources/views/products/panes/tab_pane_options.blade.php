@@ -222,7 +222,7 @@ createOptionsApp({
     const loadAvailableOptions = async () => {
       loading.value = true;
       try {
-        const response = await fetch(urls.panel_base + '/options/available', {
+        const response = await fetch(@json(route(($routePrefix ?? 'panel') . '.options.available')), {
           method: 'GET',
           headers: {
             'X-Requested-With': 'XMLHttpRequest',
@@ -270,7 +270,7 @@ createOptionsApp({
     // Load option values
     const loadOptionValues = async (option) => {
       try {
-        const response = await fetch(urls.panel_base + '/options/' + option.id + '/values', {
+        const response = await fetch(@json(route(($routePrefix ?? 'panel') . '.options.values', ['optionId' => '__OPTION_ID__'])).replace('__OPTION_ID__', option.id), {
           method: 'GET',
           headers: {
             'X-Requested-With': 'XMLHttpRequest',

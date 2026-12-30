@@ -77,7 +77,7 @@
 
       <p style="font-size: 14px; color: rgb(51, 51, 51); line-height: 24px; margin: 6px 0px 0px; word-wrap: break-word; word-break: break-all;">
         <a href="{{ account_route('orders.number_show', ['number' => $order->number, 'email' => $order->email]) }}" title=""
-           style="font-size: 16px; line-height: 45px; display: block; background-color: #944FE8; color: rgb(255, 255, 255); text-align: center; text-decoration: none; margin-top: 20px; border-radius: 3px;">
+           style="font-size: 16px; line-height: 45px; display: block; background-color: {{ mail_accent_color() }}; color: rgb(255, 255, 255); text-align: center; text-decoration: none; margin-top: 20px; border-radius: 3px;">
           {{ __('common/base.view') }}
         </a>
       </p>
@@ -86,7 +86,7 @@
         <dd style="margin: 0px 0px 6px; padding: 0px; font-size: 12px; line-height: 22px;">
           <p style="font-size: 14px; line-height: 26px; word-wrap: break-word; word-break: break-all; margin-top: 32px;">
             <br>
-            <strong>{{ config('app.name') }}</strong>
+            <strong>{{ front_store_name() }}</strong>
           </p>
         </dd>
       </dl>

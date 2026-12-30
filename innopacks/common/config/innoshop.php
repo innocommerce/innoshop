@@ -76,5 +76,16 @@ return [
         'ua_burst_threshold' => (int) env('VISIT_BOT_UA_BURST_THRESHOLD', 60),
 
         'ua_burst_window_minutes' => (int) env('VISIT_BOT_UA_BURST_WINDOW_MINUTES', 60),
+
+        // Bare-origin referrer rule: a cookie-less first hit whose referrer
+        // is exactly "scheme://host" of the entry host (no path, no slash)
+        // is treated as a crawler. Real navigation never produces that
+        // shape — same-site referrers carry the full page URL, address-bar
+        // entries carry no referrer, and cross-origin origin-only
+        // referrers name the referring site. Calibrated against the clean
+        // 2026-10 baseline (0-3 such rows per day) after the 2026-11-12
+        // wave carried it on ~60k sessions in two days.
+        // Set to false to disable the rule.
+        'bare_referrer_enabled' => env('VISIT_BOT_BARE_REFERRER_ENABLED', true),
     ],
 ];

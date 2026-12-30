@@ -451,7 +451,7 @@
               layer.msg(res.message, {
                 time: 1000
               }, function() {
-                location.href = inno.getBase() + '/orders/' + res.data.number + '/pay'
+                location.href = @json(front_route('orders.pay', ['number' => '__ORDER_NUMBER__'])).replace('__ORDER_NUMBER__', encodeURIComponent(res.data.number)) + '?token=' + encodeURIComponent(res.data.payment_token || '')
               })
             }
           }).finally(function() {

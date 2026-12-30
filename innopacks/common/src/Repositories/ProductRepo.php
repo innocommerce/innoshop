@@ -203,6 +203,12 @@ class ProductRepo extends BaseRepo
         $builder = $this->withActive()->builder($filters);
         $this->applySorting($builder, $filters);
 
+        // Theme extension point: lets a theme narrow the front list with its own
+        // constraint (e.g. the Deyang theme's ?industry=<legacy-slug> mapping,
+        // which unions the legacy-site picks with the main-site categories).
+        // The callback receives the Eloquent builder and must return it.
+        $builder = fire_hook_filter('common.repo.product.front_list.builder', $builder);
+
         return $builder->paginate($filters['per_page'] ?? system_setting('product_per_page', 12));
     }
 
@@ -1389,32 +1395,48 @@ class ProductRepo extends BaseRepo
     /**
      * Get category options for cascader component
      *
+     * Only eager-load current + fallback locale names. Previously
+     * with(['translation','translations']) hydrated every locale row and
+     * double-counted the current locale (~532×12 + 532 ≈ 7k models) on
+     * every products index just for the bulk-category cascader.
+     *
      * @return array
      */
     public static function getCategoryOptions(): array
     {
-        // Load ALL active categories + translations in 3 queries, build tree in memory
-        $allCategories = Category::query()->where('active', true)
-            ->with(['translation', 'translations'])
-            ->orderBy('position')
-            ->get();
+        $locales  = array_values(array_unique([locale_code(), setting_locale_code()]));
+        $cacheKey = 'category:cascader_options:'.implode('-', $locales);
 
-        $itemsById = $allCategories->keyBy('id');
+        return Cache::remember($cacheKey, 3600, function () use ($locales) {
+            $allCategories = Category::query()
+                ->where('active', true)
+                ->with([
+                    'translations' => function ($query) use ($locales) {
+                        $query->select(['id', 'category_id', 'locale', 'name'])
+                            ->whereIn('locale', $locales);
+                    },
+                ])
+                ->orderBy('position')
+                ->orderBy('id')
+                ->get(['id', 'parent_id', 'position']);
 
-        // Build tree: attach children to parents, collect roots
-        $tree = collect();
-        foreach ($allCategories as $category) {
-            if ($category->parent_id && isset($itemsById[$category->parent_id])) {
-                $parent = $itemsById[$category->parent_id];
-                if (! isset($parent->inlineChildren)) {
-                    $parent->inlineChildren = collect();
+            $itemsById = $allCategories->keyBy('id');
+
+            // Build tree: attach children to parents, collect roots
+            $tree = collect();
+            foreach ($allCategories as $category) {
+                if ($category->parent_id && isset($itemsById[$category->parent_id])) {
+                    $parent = $itemsById[$category->parent_id];
+                    if (! isset($parent->inlineChildren)) {
+                        $parent->inlineChildren = collect();
+                    }
+                    $parent->inlineChildren->push($category);
+                } else {
+                    $tree->push($category);
                 }
-                $parent->inlineChildren->push($category);
-            } else {
-                $tree->push($category);
             }
-        }
 
-        return CategoryRepo::formatCategoriesForCascaderInline($tree);
+            return CategoryRepo::formatCategoriesForCascaderInline($tree);
+        });
     }
 }

@@ -274,6 +274,91 @@ class PluginTest extends TestCase
     }
 
     #[Test]
+    public function test_resolve_doc_file_matches_exact_case(): void
+    {
+        $plugin = $this->pluginAtDir(['README.md' => '# exact']);
+
+        $resolved = $this->resolveDocFile($plugin, 'README.md');
+
+        $this->assertSame('README.md', basename($resolved));
+        $this->assertFileExists($resolved);
+    }
+
+    #[Test]
+    public function test_resolve_doc_file_finds_lowercase_readme(): void
+    {
+        // Linux regression (ext4 is case-sensitive): plugin ships readme.md
+        // while the panel looks up README.md. macOS APFS masks this locally
+        // by letting the exact-case file_exists hit already, so assert the
+        // contract (resolvable + right content + case-insensitive match)
+        // rather than a specific on-disk spelling.
+        $plugin = $this->pluginAtDir(['readme.md' => '# lowercase']);
+
+        $resolved = $this->resolveDocFile($plugin, 'README.md');
+
+        $this->assertFileExists($resolved);
+        $this->assertSame('# lowercase', file_get_contents($resolved));
+        $this->assertSame(0, strcasecmp(basename($resolved), 'README.md'));
+    }
+
+    #[Test]
+    public function test_resolve_doc_file_finds_mixed_case_dev_doc(): void
+    {
+        $plugin = $this->pluginAtDir(['Dev.MD' => '# dev']);
+
+        $resolved = $this->resolveDocFile($plugin, 'dev.md');
+
+        $this->assertFileExists($resolved);
+        $this->assertSame('# dev', file_get_contents($resolved));
+        $this->assertSame(0, strcasecmp(basename($resolved), 'dev.md'));
+    }
+
+    #[Test]
+    public function test_resolve_doc_file_returns_default_path_when_missing(): void
+    {
+        $plugin = $this->pluginAtDir(['config.json' => '{}']);
+
+        $resolved = $this->resolveDocFile($plugin, 'README.md');
+
+        $this->assertStringEndsWith('README.md', $resolved);
+        $this->assertFileDoesNotExist($resolved);
+    }
+
+    /**
+     * Build a Core\Plugin instance pointed at a temporary fixture directory,
+     * bypassing the constructor (its Validator facade needs a booted app; the
+     * path-resolution logic under test only reads the path property).
+     *
+     * @param  array<string, string>  $files  name => content
+     */
+    private function pluginAtDir(array $files): Plugin
+    {
+        $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'innoshop-plugin-doc-'.uniqid();
+        mkdir($dir, 0777, true);
+        foreach ($files as $name => $content) {
+            file_put_contents($dir.DIRECTORY_SEPARATOR.$name, $content);
+        }
+
+        /** @var Plugin $plugin */
+        $plugin = (new \ReflectionClass(Plugin::class))->newInstanceWithoutConstructor();
+
+        $pathProp = new \ReflectionProperty(Plugin::class, 'path');
+        $pathProp->setValue($plugin, $dir);
+
+        return $plugin;
+    }
+
+    /**
+     * Invoke the private case-insensitive doc resolver.
+     */
+    private function resolveDocFile(Plugin $plugin, string $fileName): string
+    {
+        $method = new \ReflectionMethod(Plugin::class, 'resolveDocFile');
+
+        return $method->invoke($plugin, $fileName);
+    }
+
+    #[Test]
     public function test_has_get_menu_url_method(): void
     {
         $this->assertTrue(method_exists(Plugin::class, 'getMenuUrl'));

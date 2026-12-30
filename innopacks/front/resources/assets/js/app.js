@@ -9,5 +9,9 @@ initInno();
 
 $(function () {
   bindGlobalEvents();
-  $('[data-bs-toggle="tooltip"]').tooltip();
+  if (window.bootstrap && window.bootstrap.Tooltip) {
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+      window.bootstrap.Tooltip.getOrCreateInstance(el);
+    });
+  }
 });

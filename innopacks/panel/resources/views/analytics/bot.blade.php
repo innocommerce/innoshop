@@ -16,7 +16,7 @@
 
 {{-- 总览卡片 --}}
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-3">
+  <div class="col-6 col-md-4">
     <div class="card h-100">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-center">
@@ -32,7 +32,7 @@
     </div>
   </div>
 
-  <div class="col-6 col-md-3">
+  <div class="col-6 col-md-4">
     <div class="card h-100">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-center">
@@ -48,7 +48,7 @@
     </div>
   </div>
 
-  <div class="col-6 col-md-3">
+  <div class="col-6 col-md-4">
     <div class="card h-100">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-center">

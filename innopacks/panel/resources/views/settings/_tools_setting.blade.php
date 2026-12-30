@@ -1,20 +1,37 @@
 <!-- Tools Settings -->
 <div class="tab-pane fade" id="tab-setting-tools">
   <div class="container">
+    @php
+      // The MCP card lives in the optional mcp pack: the panel must not
+      // hard-depend on it, but when it is there it deserves its own tab
+      // instead of hiding inside the AI tab.
+      $mcpCardExists = view()->exists('mcp::settings._tools');
+      $hasAiTools    = ai_enabled();
+      $firstToolTab  = $hasAiTools ? 'ai' : ($mcpCardExists ? 'mcp' : 'geolite2');
+    @endphp
     <!-- Tab Navigation -->
     <ul class="nav nav-tabs mb-4" id="toolsSettingsTabs" role="tablist">
-      @if(ai_enabled())
+      @if($hasAiTools)
       <li class="nav-item" role="presentation">
-        <button class="nav-link active" id="ai-tools-tab"
-                type="button" role="tab" aria-controls="ai-tools" aria-selected="true"
+        <button class="nav-link @if($firstToolTab === 'ai') active @endif" id="ai-tools-tab"
+                type="button" role="tab" aria-controls="ai-tools" aria-selected="{{ $firstToolTab === 'ai' ? 'true' : 'false' }}"
                 data-target="#ai-tools">
           {{ __('aicore::setting_ai.ai_setting') }}
         </button>
       </li>
       @endif
+      @if($mcpCardExists)
       <li class="nav-item" role="presentation">
-        <button class="nav-link @if(!ai_enabled()) active @endif" id="geolite2-tools-tab"
-                type="button" role="tab" aria-controls="geolite2-tools" aria-selected="false"
+        <button class="nav-link @if($firstToolTab === 'mcp') active @endif" id="mcp-tools-tab"
+                type="button" role="tab" aria-controls="mcp-tools" aria-selected="{{ $firstToolTab === 'mcp' ? 'true' : 'false' }}"
+                data-target="#mcp-tools">
+          {{ __('mcp::setting.mcp_service') }}
+        </button>
+      </li>
+      @endif
+      <li class="nav-item" role="presentation">
+        <button class="nav-link @if($firstToolTab === 'geolite2') active @endif" id="geolite2-tools-tab"
+                type="button" role="tab" aria-controls="geolite2-tools" aria-selected="{{ $firstToolTab === 'geolite2' ? 'true' : 'false' }}"
                 data-target="#geolite2-tools">
           {{ __('panel/setting_geolite2.geolite2_setting') }}
         </button>
@@ -23,13 +40,20 @@
 
     <!-- Tab Content -->
     <div class="tab-content" id="toolsSettingsTabContent">
-      @if(ai_enabled())
+      @if($hasAiTools)
       <!-- AI Tools Tab -->
       @include('aicore::settings._tools')
       @endif
 
+      @if($mcpCardExists)
+      <!-- MCP Tools Tab -->
+      <div class="tab-pane fade @if($firstToolTab === 'mcp') show active @endif" id="mcp-tools" role="tabpanel" aria-labelledby="mcp-tools-tab">
+        @include('mcp::settings._tools')
+      </div>
+      @endif
+
       <!-- GeoLite2 Tools Tab -->
-      <div class="tab-pane fade @if(!ai_enabled()) show active @endif" id="geolite2-tools" role="tabpanel" aria-labelledby="geolite2-tools-tab">
+      <div class="tab-pane fade @if($firstToolTab === 'geolite2') show active @endif" id="geolite2-tools" role="tabpanel" aria-labelledby="geolite2-tools-tab">
         <div class="card mb-4">
           <div class="card-header">
             <h5 class="card-title mb-0">{{ __('panel/setting_geolite2.geolite2_setting') }}</h5>

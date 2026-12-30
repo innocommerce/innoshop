@@ -81,6 +81,11 @@ class BotClassifier
             'amazon'     => ['amazonbot'],
             'applebot'   => ['applebot'],
             'ai_index'   => ['aiwebindex', 'haibara_ai'],
+            // Mozilla's headless browser built for AI agents. Its UA is a
+            // bare "Lightpanda/1.0" with no bot token, so no generic keyword
+            // matches it — the 2026-11-12 wave hauled ~21k sessions past the
+            // keyword list with exactly that UA.
+            'lightpanda' => ['lightpanda'],
             // SEO / marketing analytics
             'ahrefs'      => ['ahrefsbot'],
             'semrush'     => ['semrushbot'],
@@ -168,6 +173,9 @@ class BotClassifier
             'ai_index'   => 'geo',
 
             // Friendly bots: SEO tools, monitors, social previews, archive
+            // Lightpanda is an AI-agent browser by brand, but in the field it
+            // served the 2026-11-12 harvest farm — kept out of the geo bucket.
+            'lightpanda'           => 'other',
             'googleother'          => 'other',
             'google_inspection'    => 'other',
             'ahrefs'               => 'other',

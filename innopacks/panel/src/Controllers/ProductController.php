@@ -10,6 +10,7 @@
 namespace InnoShop\Panel\Controllers;
 
 use Exception;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use InnoShop\Aicore\Jobs\GenerateProductContentJob;
@@ -37,14 +38,21 @@ class ProductController extends BaseController
         $filters = $request->all();
 
         $data = [
-            'searchFields'    => ProductRepo::getSearchFieldOptions(),
-            'filterButtons'   => ProductRepo::getFilterButtonOptions(),
-            'sortOptions'     => ProductRepo::getSortOptions(),
-            'products'        => ProductRepo::getInstance()->list($filters),
-            'categoryOptions' => ProductRepo::getCategoryOptions(),
+            'searchFields'  => ProductRepo::getSearchFieldOptions(),
+            'filterButtons' => ProductRepo::getFilterButtonOptions(),
+            'sortOptions'   => ProductRepo::getSortOptions(),
+            'products'      => ProductRepo::getInstance()->list($filters),
         ];
 
         return inno_view('panel::products.index', $data);
+    }
+
+    /**
+     * Cascader options for bulk category assignment (lazy-loaded from index).
+     */
+    public function categoryOptions(): JsonResponse
+    {
+        return response()->json(ProductRepo::getCategoryOptions());
     }
 
     /**

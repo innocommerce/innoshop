@@ -33,6 +33,7 @@ class TagBots extends Command
         'twitterbot', 'linkedinbot', 'telegrambot', 'whatsapp', 'skypeuripreview',
         'ahrefsbot', 'semrushbot', 'dotbot', 'mj12bot', 'petalbot', 'applebot',
         'gptbot', 'chatgpt-user', 'claudebot', 'claude-user', 'ccbot', 'perplexitybot',
+        'lightpanda',
         'uptimerobot', 'statuscake', 'pingdom', 'site24x7', 'newrelicpinger',
         'python-requests', 'python-urllib', 'aiohttp', 'httpx', 'axios',
         'curl', 'wget', 'httpclient', 'okhttp', 'java/', 'go-http-client',

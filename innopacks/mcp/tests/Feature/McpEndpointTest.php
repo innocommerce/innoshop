@@ -316,4 +316,54 @@ class McpEndpointTest extends TestCase
             'Authorization' => 'Bearer '.$tokenPart,
         ])->assertOk();
     }
+
+    // ---------------- supplier-scope isolation (issue #80) ----------------
+
+    #[Test]
+    public function test_tools_list_excludes_supplier_scoped_tools(): void
+    {
+        $this->enableMcp();
+        $this->actingAsAdminApi();
+
+        $content = $this->listToolsContent();
+        $this->assertStringContainsString('product_list', $content);
+        // The supplier pack's my_* tools serve /supplier/mcp only.
+        $this->assertStringNotContainsString('my_product_list', $content);
+        $this->assertStringNotContainsString('my_supplier_profile', $content);
+        $this->assertStringNotContainsString('my_product_create', $content);
+    }
+
+    #[Test]
+    public function test_supplier_scoped_tool_call_is_not_found(): void
+    {
+        $this->enableMcp();
+        $this->actingAsAdminApi();
+
+        $response = $this->postJson('/mcp', [
+            'jsonrpc' => '2.0',
+            'id'      => 3,
+            'method'  => 'tools/call',
+            'params'  => ['name' => 'my_product_list', 'arguments' => new \stdClass],
+        ], $this->mcpHeaders);
+
+        $response->assertJson([
+            'jsonrpc' => '2.0',
+            'id'      => 3,
+            'error'   => ['code' => -32602],
+        ]);
+    }
+
+    #[Test]
+    public function test_welcome_page_hides_supplier_scoped_tools(): void
+    {
+        $this->enableMcp();
+
+        $response = $this->get('/mcp/welcome');
+
+        $response->assertOk();
+        $response->assertSee('product_list', false);
+        // The public doc page must not leak the supplier tool catalogue.
+        $response->assertDontSee('my_product_list', false);
+        $response->assertDontSee('my_supplier_profile', false);
+    }
 }

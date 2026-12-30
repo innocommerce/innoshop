@@ -13,6 +13,7 @@ use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Horizon\Events\LongWaitDetected;
+use Symfony\Component\Console\Exception\ExceptionInterface as ConsoleExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -89,15 +90,86 @@ class NotificationEventSubscriber
             }
         }
 
+        // CLI usage mistakes (unknown option/argument, unknown command) are
+        // operator typos on the command line, not production incidents:
+        // they must never page anyone.
+        if ($e instanceof ConsoleExceptionInterface) {
+            return;
+        }
+
+        // A leftover helper script executed outside the application (e.g.
+        // `php /tmp/verify_something.php`) is a developer mistake, not a
+        // production incident. It used to page the on-call channel with
+        // "应用异常" while the site was perfectly fine.
+        if (static::isExternalScriptFailure($e)) {
+            Log::error('External script failure, notification suppressed: '.$e->getMessage()
+                .' @ '.$e->getFile().':'.$e->getLine());
+
+            return;
+        }
+
         try {
             $content = '> **Exception:** '.get_class($e)."\n"
                      .'> **Message:** '.$e->getMessage()."\n"
                      .'> **File:** '.$e->getFile().':'.$e->getLine()."\n"
-                     .'> **URL:** '.request()->fullUrl();
+                     .static::describeSource();
 
             NotificationManager::getInstance()->notify('应用异常', $content, 'error');
         } catch (\Throwable $notifyException) {
             Log::warning('Failed to send exception notification: '.$notifyException->getMessage());
         }
+    }
+
+    /**
+     * Describe where the exception came from.
+     *
+     * In CLI context (artisan / queue worker) there is no HTTP request, so
+     * request()->fullUrl() would fall back to APP_URL and make a console
+     * failure look like a broken web page.
+     */
+    protected static function describeSource(): string
+    {
+        if (static::contextIsConsole()) {
+            $command = $_SERVER['argv'][1] ?? '';
+
+            return '> **Source:** CLI'.($command ? " (php artisan {$command})" : '')."\n";
+        }
+
+        return '> **URL:** '.request()->fullUrl()."\n";
+    }
+
+    /**
+     * Whether the failure happened outside of an HTTP request.
+     */
+    protected static function contextIsConsole(): bool
+    {
+        return app()->runningInConsole();
+    }
+
+    /**
+     * Detect an exception whose stack frames point outside the application
+     * directory, i.e. it was raised by a standalone script instead of by the
+     * application itself.
+     */
+    protected static function isExternalScriptFailure(\Throwable $e): bool
+    {
+        $base = base_path().DIRECTORY_SEPARATOR;
+
+        if (! str_starts_with($e->getFile(), $base)) {
+            return true;
+        }
+
+        foreach ($e->getTrace() as $frame) {
+            $file = $frame['file'] ?? null;
+            if ($file === null) {
+                continue;
+            }
+
+            if (! str_starts_with($file, $base)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

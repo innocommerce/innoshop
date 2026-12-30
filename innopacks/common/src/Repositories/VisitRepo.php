@@ -291,9 +291,10 @@ class VisitRepo extends BaseRepo
 
     /**
      * Classify bot sessions by UA brand and aggregate both the Top-N brand
-     * table and the 4-bucket category summary (seo/geo/other/suspicious) in
-     * a single scan. Brand classification is done in PHP (not SQL) because
-     * brand detection depends on multiple substring patterns per brand.
+     * table and the 4-bucket category summary (seo/geo/other/suspicious).
+     * Brand classification was done when bot_daily was written; this read
+     * path stays in SQL (grouped counts, no row hydration) so the rolling
+     * bot_daily_ips window size never affects request memory.
      *
      * @param  array  $filters
      * @param  int  $limit
@@ -315,20 +316,21 @@ class VisitRepo extends BaseRepo
             ->pluck('sessions', 'bot_brand');
 
         // Distinct IPs per brand from the rolling 30d window; category IPs
-        // are the union of their member brands' sets.
-        $ipsByBrand = DB::table('bot_daily_ips')
+        // are the union of their member brands' sets. Counted in SQL —
+        // hydrating the whole window as row objects (170k+ rows) exhausted
+        // the request memory limit on /panel/analytics/bot.
+        $brandIpCounts = DB::table('bot_daily_ips')
             ->whereBetween('date', $range)
-            ->select('brand', 'ip')
-            ->get()
+            ->select('brand', DB::raw('COUNT(DISTINCT ip) AS ip_count'))
             ->groupBy('brand')
-            ->map(fn ($group) => $group->pluck('ip')->unique()->values());
+            ->pluck('ip_count', 'brand');
 
         $brandCounts = [];
         $brandIps    = [];
         foreach ($brandSessions as $brand => $sessions) {
             $brand               = (string) $brand;
             $brandCounts[$brand] = (int) $sessions;
-            $brandIps[$brand]    = $ipsByBrand->get($brand, collect());
+            $brandIps[$brand]    = (int) $brandIpCounts->get($brand, 0);
         }
 
         arsort($brandCounts);
@@ -350,7 +352,7 @@ class VisitRepo extends BaseRepo
                 'category_tip'   => BotClassifier::categoryTip($category),
                 'category_color' => BotClassifier::categoryColor($category),
                 'sessions'       => $count,
-                'unique_ips'     => $brandIps[$brand]->count(),
+                'unique_ips'     => $brandIps[$brand],
                 'share'          => $totalSessions > 0 ? ($count / $totalSessions * 100) : 0,
             ];
         }
@@ -358,10 +360,13 @@ class VisitRepo extends BaseRepo
         $categoryRows = [];
         foreach (['seo', 'geo', 'other', 'suspicious'] as $cat) {
             $catBrands = array_keys(array_filter(BotClassifier::categoryMap(), fn ($c) => $c === $cat));
-            $catIps    = collect($catBrands)
-                ->flatMap(fn ($brand) => $brandIps[$brand] ?? collect())
-                ->unique()
-                ->values();
+            // Union of member brands' IP sets — COUNT(DISTINCT) over the
+            // brand filter dedups cross-brand IPs, matching the per-brand counts.
+            $catIpCount = DB::table('bot_daily_ips')
+                ->whereBetween('date', $range)
+                ->whereIn('brand', $catBrands)
+                ->distinct()
+                ->count('ip');
             $sessions = (int) collect($brandCounts)
                 ->filter(fn ($sessions, $brand) => in_array($brand, $catBrands, true))
                 ->sum();
@@ -372,7 +377,7 @@ class VisitRepo extends BaseRepo
                 'category_tip'   => BotClassifier::categoryTip($cat),
                 'category_color' => BotClassifier::categoryColor($cat),
                 'sessions'       => $sessions,
-                'unique_ips'     => $catIps->count(),
+                'unique_ips'     => (int) $catIpCount,
                 'share'          => $totalSessions > 0 ? ($sessions / $totalSessions * 100) : 0,
             ];
         }

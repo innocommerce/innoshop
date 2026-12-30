@@ -9,7 +9,6 @@
 
 namespace InnoShop\Common\Tests\Feature\Services;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -27,13 +26,18 @@ use Tests\TestCase;
  */
 class BotBehaviorClassifierTest extends TestCase
 {
-    use RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         config(['innoshop.visit_bot.enabled' => true]);
+
+        // A production config:cache bakes the site's VISIT_BOT_ALLOWED_HOSTS
+        // into the cached config, and <env> in phpunit.xml cannot override
+        // it — requests to example.com would then die on the host rule.
+        // Every test declares the host state it needs explicitly.
+        config(['innoshop.visit_bot.allowed_hosts' => '']);
 
         Cache::flush();
     }
@@ -347,6 +351,103 @@ class BotBehaviorClassifierTest extends TestCase
 
         $this->assertNull($event, 'stale-UA burst bots must not produce events');
         $this->assertSame(0, DB::table('visit_events')->count(), 'no event may reference a session that was never recorded');
+    }
+
+    public function test_bare_origin_referrer_first_hit_is_blocked(): void
+    {
+        // The 2026-11-12 fingerprint: a cookie-less first hit whose
+        // referrer is the bare origin — no path, no slash. A hard-coded
+        // script value no real navigation ever sends.
+        config(['innoshop.visit_bot.allowed_hosts' => 'www.scselects.com,scselects.com']);
+
+        $request = $this->makeRequest($this->realBrowserUa(), '203.0.113.61', 'https://www.scselects.com/en/belts/energy');
+        $request->headers->set('Referer', 'https://www.scselects.com');
+
+        app(VisitTrackingService::class)->trackVisit($request, 'sess-bare-ref');
+
+        $this->assertSame(0, DB::table('visits')->count(), 'a bare-origin-referrer first hit must never reach the visits table');
+
+        $row = DB::table('bot_daily')->first();
+        $this->assertNotNull($row);
+        $this->assertSame('bare_ref', $row->bot_brand);
+        $this->assertSame('suspicious', $row->category);
+    }
+
+    public function test_homepage_slash_referrer_is_a_visitor(): void
+    {
+        // "https://www.example.com/" — the homepage URL itself — is what a
+        // real in-site jump from the landing page carries. Never flagged.
+        config(['innoshop.visit_bot.allowed_hosts' => 'www.scselects.com,scselects.com']);
+
+        $request = $this->makeRequest($this->realBrowserUa(), '203.0.113.62', 'https://www.scselects.com/en/belts/energy');
+        $request->headers->set('Referer', 'https://www.scselects.com/');
+
+        app(VisitTrackingService::class)->trackVisit($request, 'sess-homepage-ref');
+
+        $this->assertSame(1, DB::table('visits')->count());
+        $this->assertSame(0, DB::table('bot_daily')->count());
+    }
+
+    public function test_full_path_referrer_is_a_visitor(): void
+    {
+        config(['innoshop.visit_bot.allowed_hosts' => 'www.scselects.com,scselects.com']);
+
+        $request = $this->makeRequest($this->realBrowserUa(), '203.0.113.63', 'https://www.scselects.com/en/belts/energy');
+        $request->headers->set('Referer', 'https://www.scselects.com/en/category-construction');
+
+        app(VisitTrackingService::class)->trackVisit($request, 'sess-full-ref');
+
+        $this->assertSame(1, DB::table('visits')->count());
+        $this->assertSame(0, DB::table('bot_daily')->count());
+    }
+
+    public function test_foreign_bare_referrer_is_a_visitor(): void
+    {
+        // Cross-origin strict-origin-when-cross-origin sends the referring
+        // site's origin only — "https://www.google.com" with no path is a
+        // real visitor arriving from a search engine.
+        config(['innoshop.visit_bot.allowed_hosts' => 'www.scselects.com,scselects.com']);
+
+        $request = $this->makeRequest($this->realBrowserUa(), '203.0.113.64', 'https://www.scselects.com/en/belts/energy');
+        $request->headers->set('Referer', 'https://www.google.com');
+
+        app(VisitTrackingService::class)->trackVisit($request, 'sess-google-ref');
+
+        $this->assertSame(1, DB::table('visits')->count());
+        $this->assertSame(0, DB::table('bot_daily')->count());
+    }
+
+    public function test_bare_origin_referrer_with_cookie_is_a_visitor(): void
+    {
+        // A browser that sends the session cookie back is a returning
+        // visitor however odd its referrer looks — the bare-origin rule
+        // lives in the cookie-less branch by design.
+        config(['innoshop.visit_bot.allowed_hosts' => 'www.scselects.com,scselects.com']);
+
+        $request = $this->makeRequest($this->realBrowserUa(), '203.0.113.65', 'https://www.scselects.com/en/belts/energy');
+        $request->headers->set('Referer', 'https://www.scselects.com');
+        $request->cookies->set(config('session.cookie'), 'session-1');
+
+        app(VisitTrackingService::class)->trackVisit($request, 'sess-bare-ref-cookie');
+
+        $this->assertSame(1, DB::table('visits')->count(), 'a cookie-carrying client is never blocked by the referrer rule');
+        $this->assertSame(0, DB::table('bot_daily')->count());
+    }
+
+    public function test_bare_referrer_rule_can_be_disabled(): void
+    {
+        config([
+            'innoshop.visit_bot.allowed_hosts'         => 'www.scselects.com,scselects.com',
+            'innoshop.visit_bot.bare_referrer_enabled' => false,
+        ]);
+
+        $request = $this->makeRequest($this->realBrowserUa(), '203.0.113.66', 'https://www.scselects.com/en/belts/energy');
+        $request->headers->set('Referer', 'https://www.scselects.com');
+
+        app(VisitTrackingService::class)->trackVisit($request, 'sess-rule-off');
+
+        $this->assertSame(1, DB::table('visits')->count());
+        $this->assertSame(0, DB::table('bot_daily')->count());
     }
 
     /**

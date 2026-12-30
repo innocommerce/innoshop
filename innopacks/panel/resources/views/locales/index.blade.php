@@ -15,6 +15,16 @@
     />
 
     @if ($locales)
+    {{-- 可用语言总数：含已安装与仅提供安装包的语种 --}}
+    <div class="mb-2 text-muted small">
+      {{ __('panel/common.total_languages', [
+        'total'  => count($locales),
+        'active' => collect($locales)->where('id', '>', 0)->where('active', 1)->count(),
+      ]) }}
+    </div>
+    @endif
+
+    @if ($locales)
     <div class="table-responsive">
       <table class="table align-middle">
         <thead>

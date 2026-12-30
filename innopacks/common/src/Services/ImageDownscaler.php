@@ -83,7 +83,9 @@ class ImageDownscaler
 
         try {
             $manager = new ImageManager(new Driver);
-            $image   = $manager->decode($path);
+            // decodePath(): decode() sniffs non-ASCII strings as binary
+            // image data, so a Chinese path would always throw (#174).
+            $image = $manager->decodePath($path);
             if ($image->isAnimated()) {
                 return false;
             }

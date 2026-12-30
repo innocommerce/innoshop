@@ -8,7 +8,8 @@
  */
 
 return [
-    'title'        => 'Restapi',
-    'media_index'  => 'File Manager Index',
-    'media_iframe' => 'File Manager Iframe',
+    'title'             => 'Restapi',
+    'media_index'       => 'File Manager Index',
+    'media_iframe'      => 'File Manager Iframe',
+    'token_not_allowed' => 'هذا الرمز غير مسموح له بالوصول إلى واجهة برمجة تطبيقات المتجر.',
 ];

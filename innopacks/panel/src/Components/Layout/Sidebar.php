@@ -11,6 +11,7 @@ namespace InnoShop\Panel\Components\Layout;
 
 use Illuminate\View\Component;
 use InnoShop\Plugin\Repositories\PluginTypeRepo;
+use Spatie\Permission\Exceptions\PermissionDoesNotExist;
 
 class Sidebar extends Component
 {
@@ -75,6 +76,13 @@ class Sidebar extends Component
                 'title' => __('panel/menu.dashboard'),
                 'icon'  => 'bi-speedometer2',
             ],
+
+            // Core Business Divider
+            [
+                'type'  => 'divider',
+                'title' => __('panel/menu.divider_core'),
+            ],
+
             [
                 'title'    => __('panel/menu.top_product'),
                 'icon'     => 'bi-bag',
@@ -140,7 +148,7 @@ class Sidebar extends Component
             [
                 'title'    => __('panel/menu.top_setting'),
                 'icon'     => 'bi-gear',
-                'prefixes' => ['settings', 'system_tasks', 'plugin_coordination', 'account', 'admins', 'roles', 'countries', 'states', 'regions', 'locales', 'currencies', 'tax_rates', 'tax_classes', 'weight_classes'],
+                'prefixes' => ['settings', 'notify', 'system_tasks', 'plugin_coordination', 'admins', 'roles', 'countries', 'states', 'regions', 'locales', 'currencies', 'tax_rates', 'tax_classes', 'weight_classes'],
                 'children' => $this->getSettingSubRoutes(),
             ],
         ];
@@ -184,11 +192,13 @@ class Sidebar extends Component
             $hasVisibleChild      = false;  // Track if there are visible child menus
 
             foreach ($children as $key => $item) {
-                $code = str_replace('.', '_', $item['route']);
-                if (! $this->adminUser->can($code)) {
-                    unset($link['children'][$key]);
+                if (empty($item['public'])) {
+                    $code = str_replace('.', '_', $item['route']);
+                    if (! $this->hasPermission($code)) {
+                        unset($link['children'][$key]);
 
-                    continue;
+                        continue;
+                    }
                 }
 
                 $hasVisibleChild = true;
@@ -226,7 +236,7 @@ class Sidebar extends Component
                 $shouldKeep = $hasVisibleChild;
             } else {
                 $code       = str_replace('.', '_', $topRoute);
-                $shouldKeep = $this->adminUser->can($code);
+                $shouldKeep = ! empty($link['public']) || $this->hasPermission($code);
             }
 
             if ($shouldKeep) {
@@ -247,6 +257,25 @@ class Sidebar extends Component
         }
 
         return array_values($result);
+    }
+
+    /**
+     * Check whether the current admin may use the given permission code.
+     *
+     * A pack deployed minutes ago ships panel routes whose Spatie permission
+     * rows do not exist yet. Spatie throws PermissionDoesNotExist in that
+     * case, which would take the whole panel down, so treat it as "no access".
+     *
+     * @param  string  $code
+     * @return bool
+     */
+    private function hasPermission(string $code): bool
+    {
+        try {
+            return (bool) $this->adminUser->can($code);
+        } catch (PermissionDoesNotExist $e) {
+            return false;
+        }
     }
 
     /**
@@ -435,19 +464,23 @@ class Sidebar extends Component
     {
         $routes = [
             ['route' => 'settings.index', 'title' => __('panel/menu.settings')],
-            ['route' => 'system_tasks.index', 'title' => __('panel/menu.system_tasks')],
-            ['route' => 'plugin_coordination.index', 'title' => __('panel/menu.plugin_coordination')],
-            ['route' => 'account.index', 'title' => __('panel/menu.account')],
             ['route' => 'admins.index', 'title' => __('panel/menu.admins')],
             ['route' => 'roles.index', 'title' => __('panel/menu.roles')],
-            ['route' => 'countries.index', 'title' => __('panel/menu.countries')],
-            ['route' => 'states.index', 'title' => __('panel/menu.states')],
-            ['route' => 'regions.index', 'title' => __('panel/menu.regions')],
             ['route' => 'locales.index', 'title' => __('panel/menu.locales')],
             ['route' => 'currencies.index', 'title' => __('panel/menu.currencies')],
-            ['route' => 'tax_rates.index', 'title' => __('panel/menu.tax_rates')],
-            ['route' => 'tax_classes.index', 'title' => __('panel/menu.tax_classes')],
+            [
+                'route'  => 'countries.index',
+                'title'  => __('panel/menu.region_settings'),
+                'active' => in_array($this->currentPrefix, ['countries', 'states', 'regions'], true),
+            ],
+            [
+                'route'  => 'tax_rates.index',
+                'title'  => __('panel/menu.tax_settings'),
+                'active' => in_array($this->currentPrefix, ['tax_rates', 'tax_classes'], true),
+            ],
             ['route' => 'weight_classes.index', 'title' => __('panel/menu.weight_classes')],
+            ['route' => 'system_tasks.index', 'title' => __('panel/menu.system_tasks')],
+            ['route' => 'plugin_coordination.index', 'title' => __('panel/menu.plugin_coordination')],
         ];
 
         return fire_hook_filter('panel.component.sidebar.setting.routes', $routes);

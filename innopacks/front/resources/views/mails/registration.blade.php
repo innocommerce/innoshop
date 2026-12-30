@@ -6,7 +6,7 @@
     <td style="width:3.2%;max-width:30px;"></td>
     <td style="max-width:480px;text-align:left;">
       <h1 style="font-size: 20px; line-height: 36px; margin: 0px 0px 22px;">
-        {{ __('front/mail.welcome_register') }} {{ config('app.name') }}
+        {{ __('front/mail.welcome_register') }} {{ front_store_name() }}
       </h1>
       <p style="font-size:14px;color:#333; line-height:24px; margin:0;">
         {{ __('front/mail.customer_name', ['name' => $customer->name]) }}
@@ -16,7 +16,7 @@
       </p>
       <p style="font-size: 14px; color: rgb(51, 51, 51); line-height: 24px; margin: 6px 0px 0px; word-wrap: break-word; word-break: break-all;">
         <a href="{{ config('app.url') }}" title=""
-           style="font-size: 16px; line-height: 45px; display: block; background-color: #944FE8; color: rgb(255, 255, 255); text-align: center; text-decoration: none; margin-top: 20px; border-radius: 3px;">
+           style="font-size: 16px; line-height: 45px; display: block; background-color: {{ mail_accent_color() }}; color: rgb(255, 255, 255); text-align: center; text-decoration: none; margin-top: 20px; border-radius: 3px;">
           {{ __('front/mail.btn_buy_now') }}
         </a>
       </p>
@@ -24,7 +24,7 @@
         <dd style="margin: 0px 0px 6px; padding: 0px; font-size: 12px; line-height: 22px;">
           <p style="font-size: 14px; line-height: 26px; word-wrap: break-word; word-break: break-all; margin-top: 32px;">
             <br>
-            <strong>{{ config('app.name') }}</strong>
+            <strong>{{ front_store_name() }}</strong>
           </p>
         </dd>
       </dl>

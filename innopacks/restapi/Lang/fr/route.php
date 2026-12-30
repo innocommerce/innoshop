@@ -8,7 +8,8 @@
  */
 
 return [
-    'title'        => 'Restapi',
-    'media_index'  => 'File Manager Index',
-    'media_iframe' => 'File Manager Iframe',
+    'title'             => 'Restapi',
+    'media_index'       => 'File Manager Index',
+    'media_iframe'      => 'File Manager Iframe',
+    'token_not_allowed' => 'Ce jeton n\'est pas autorisé à accéder à l\'API de la boutique.',
 ];

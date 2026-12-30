@@ -1,10 +1,10 @@
 <?php
 /**
- * Copyright (c) Since 2024 InnoShop - All Rights Reserved
+ * Copyright (c) 2026 FunnLink - All Rights Reserved
  *
- * @link       https://www.innoshop.com
- * @author     InnoShop <team@innoshop.com>
- * @license    https://opensource.org/licenses/OSL-3.0 Open Software License (OSL 3.0)
+ * @link       https://www.funnlink.cn
+ * @author     FunnLink InnoAdmin <team@innoshop.com>
+ * @license    FunnLink Proprietary License (see LICENSE.txt)
  */
 
 namespace InnoShop\Aicore\Tests\Feature;
@@ -52,9 +52,11 @@ class AiProviderBootOrderTest extends TestCase
             $this->createdSettingsTable = true;
         }
 
-        // installed() needs the lock file; hosts that never installed have none.
+        // installed() / has_install_lock() already return true under APP_ENV=testing
+        // without reading the lock file; only touch the shared lock file on
+        // non-testing hosts so parallel workers never race on touch/unlink.
         $lock = storage_path('installed');
-        if (! file_exists($lock)) {
+        if (! app()->environment('testing') && ! file_exists($lock)) {
             touch($lock);
             $this->createdLockFile = true;
         }
@@ -95,8 +97,13 @@ class AiProviderBootOrderTest extends TestCase
             $this->markTestSkipped('the settings of this host are not reachable from the test');
         }
 
-        // The state of a fresh request: the settings are not in the config yet.
+        // The state of a fresh request: the settings are not in the config yet
+        // AND the per-request reload memo (bound by the boot-time load_settings
+        // call in CommonServiceProvider) is gone — a fresh request means a fresh
+        // container, so the memo must be forgotten for load_settings() to
+        // actually re-read the table.
         config(['inno' => null]);
+        app()->forgetInstance('innocms.settings.loaded');
 
         (new TestableAicoreServiceProvider($this->app))->loadAiConfigForTest();
 

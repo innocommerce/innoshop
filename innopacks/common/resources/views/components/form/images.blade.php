@@ -1,6 +1,6 @@
 <x-panel::form.row :title="$title">
   <div class="multi-images-upload-wrapper">
-    <div class="is-up-file text-start" data-img-max="{{ $max }}" data-type="{{ $type }}">
+    <div class="is-up-file text-start" data-img-max="{{ $max }}" data-type="{{ $type }}" data-scope="{{ $scope ?? '' }}">
     <!-- Add sortable container -->
     <div class="img-sortable-container d-flex flex-wrap" data-sortable="true">
       @foreach ($values as $v)
@@ -83,6 +83,7 @@
         const _self = $(this);
         const upFile = _self.parents('.is-up-file');
         const imgMax = upFile.data('img-max');
+        const scope = upFile.data('scope') || '';
         const currentCount = upFile.find('.img-upload-item').length - 1;
 
         window.inno.mediaIframe((files) => {
@@ -112,7 +113,8 @@
           ImageUpload.initSortable();
         }, {
           multiple: true,
-          type: 'image'
+          type: 'image',
+          scope: scope
         });
       });
     },

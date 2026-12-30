@@ -9,6 +9,9 @@
     window.mediaConfig = {
       multiple: urlParams.get('multiple') === '1',
       type: urlParams.get('type') || 'all',
+      // Optional jail: when the picker was opened with ?scope=..., every
+      // path handled by this browser stays inside that folder.
+      scope: urlParams.get('scope') || '',
       callback: window.parent.mediaCallback,
       driver: '{{ $config['driver'] }}',
       endpoint: '{{ $config['endpoint'] }}',
@@ -45,6 +48,13 @@
       http.interceptors.request.use(config => {
         // Refresh token before each request
         config.headers.Authorization = 'Bearer ' + window.getApiToken();
+
+        // Scoped browser: every path the UI sends must stay inside the
+        // jail, so the scope travels with each request.
+        const scope = window.mediaConfig && window.mediaConfig.scope;
+        if (scope) {
+          config.params = { ...(config.params || {}), scope: scope };
+        }
 
         // Show loading spinner
         if (window.layer) {

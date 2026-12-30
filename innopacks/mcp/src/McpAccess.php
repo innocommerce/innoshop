@@ -17,9 +17,39 @@ use InnoShop\Aicore\Contracts\ToolInterface;
  */
 final class McpAccess
 {
+    /**
+     * The admin-facing endpoint (/mcp): store-wide assistant for the panel.
+     */
     public static function enabled(): bool
     {
         return (bool) system_setting('mcp_enabled', false);
+    }
+
+    /**
+     * The merchant-facing endpoints (/seller/mcp, /supplier/mcp): a shop
+     * owner's own data, reachable with a dedicated MCP token.
+     *
+     * Kept separate from the admin switch because the two have a different
+     * audience and a different blast radius: the admin endpoint exposes the
+     * whole store to a panel token, the merchant endpoint only the shop
+     * owner's own rows. Until the separate switch is configured the admin
+     * switch decides, so stores that enabled MCP before the split keep
+     * their current behaviour.
+     */
+    public static function sellerEnabled(): bool
+    {
+        $value = system_setting('mcp_seller_enabled', null);
+
+        if (is_null($value)) {
+            return self::enabled();
+        }
+
+        return (bool) $value;
+    }
+
+    public static function sellerEndpointPath(): string
+    {
+        return class_exists('InnoShop\\Seller\\Server\\SellerMcpServer') ? '/seller/mcp' : '/supplier/mcp';
     }
 
     public static function writeEnabled(): bool

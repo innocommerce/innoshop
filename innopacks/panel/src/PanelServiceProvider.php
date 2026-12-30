@@ -19,6 +19,7 @@ use InnoShop\Common\Models\Admin;
 use InnoShop\Common\Services\StorageService;
 use InnoShop\Panel\Console\Commands\ChangeRootPassword;
 use InnoShop\Panel\Console\Commands\ImportThemeDemo;
+use InnoShop\Panel\Console\Commands\SyncPermissions;
 use InnoShop\Panel\Middleware\AdminAuthenticate;
 use InnoShop\Panel\Middleware\GlobalPanelData;
 use InnoShop\Panel\Middleware\SetPanelLocale;
@@ -171,6 +172,8 @@ class PanelServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 ChangeRootPassword::class,
+                ImportThemeDemo::class,
+                SyncPermissions::class,
             ]);
         }
     }

@@ -19,6 +19,7 @@ use InnoShop\Common\Models\MediaFile;
 use InnoShop\Common\Repositories\SettingRepo;
 use InnoShop\Common\Requests\UploadFileRequest;
 use InnoShop\Common\Services\MediaUrlResolver;
+use InnoShop\Common\Services\StorageService;
 use InnoShop\Common\Services\VideoPosterService;
 use InnoShop\Panel\Controllers\BaseController;
 use InnoShop\Restapi\Criteria\FileListCriteria;
@@ -38,6 +39,15 @@ use Knuckles\Scribe\Attributes\QueryParam;
 #[Group('Panel - File Manager')]
 class MediaController extends BaseController
 {
+    /**
+     * Folder jail for the media browser, relative to the media root
+     * (e.g. "suppliers/9/factory"). Null = full access, the default
+     * behaviour of the panel media manager.
+     */
+    protected ?string $mediaScope = null;
+
+    protected bool $mediaScopeResolved = false;
+
     public function __construct()
     {
         parent::__construct();
@@ -48,6 +58,90 @@ class MediaController extends BaseController
         $service = app(MediaInterface::class);
 
         return fire_hook_filter('media.service', $service);
+    }
+
+    /**
+     * The media scope of the current request, if any.
+     *
+     * The picker opens the browser with ?scope=... to confine it to one
+     * folder (a supplier's factory gallery, for instance). An invalid scope
+     * is rejected instead of falling back to the unscoped browser.
+     */
+    protected function mediaScope(): ?string
+    {
+        if ($this->mediaScopeResolved) {
+            return $this->mediaScope;
+        }
+
+        $this->mediaScopeResolved = true;
+        $scope                    = trim((string) request()->input('scope', ''));
+
+        if ($scope === '') {
+            return $this->mediaScope = null;
+        }
+
+        $scope = trim($scope, '/');
+        if ($scope === '') {
+            return $this->mediaScope = null;
+        }
+
+        foreach (explode('/', $scope) as $segment) {
+            if ($segment === '' || $segment === '.' || $segment === '..') {
+                throw new Exception(trans('panel/media.invalid_scope'));
+            }
+        }
+
+        return $this->mediaScope = $scope;
+    }
+
+    /**
+     * Confine a path to the media scope.
+     *
+     * Cloud drivers answer with storage keys ("static/media/..."), local ones
+     * with media-root relative paths — both are normalised to the latter
+     * before the scope prefix is applied, so a scoped browser can never
+     * reach outside its folder.
+     */
+    protected function scopedPath(?string $path): string
+    {
+        $path = trim((string) $path, '/');
+
+        $scope = $this->mediaScope();
+        if ($scope === null) {
+            return $path === '' ? '/' : $path;
+        }
+
+        if (str_contains($path, '..')) {
+            throw new Exception(trans('panel/media.invalid_scope'));
+        }
+
+        $prefix = trim(StorageService::STORAGE_PREFIX, '/');
+        if ($path === $prefix) {
+            $path = '';
+        } elseif (str_starts_with($path, $prefix.'/')) {
+            $path = substr($path, strlen($prefix) + 1);
+        }
+
+        if ($path === '') {
+            return $scope;
+        }
+
+        if ($path === $scope || str_starts_with($path, $scope.'/')) {
+            return $path;
+        }
+
+        return $scope.'/'.$path;
+    }
+
+    /**
+     * Confine a list of paths to the media scope.
+     *
+     * @param  array<int, string>  $paths
+     * @return array<int, string>
+     */
+    protected function scopedPaths(array $paths): array
+    {
+        return array_map(fn ($path) => $this->scopedPath($path), $paths);
     }
 
     /**
@@ -78,6 +172,7 @@ class MediaController extends BaseController
             'multiple'        => $request->query('multiple') === '1',
             'type'            => $request->query('type', 'all'),
             'base_folder'     => '/',
+            'scope'           => $this->mediaScope(),
             'driver'          => $fmDriver,
             'title'           => $fmDriver !== 'local' ? trans('panel/media.oss_title') : trans('panel/media.root_name'),
             'enabled_drivers' => $this->getEnabledDrivers(),
@@ -142,9 +237,11 @@ class MediaController extends BaseController
     public function getFiles(Request $request): mixed
     {
         try {
-            $service = $this->getService();
+            $service              = $this->getService();
+            $criteria             = FileListCriteria::fromRequest($request);
+            $criteria->baseFolder = $this->scopedPath($criteria->baseFolder);
 
-            return $service->getFiles(FileListCriteria::fromRequest($request));
+            return $service->getFiles($criteria);
 
         } catch (Exception $e) {
             Log::error('Get files failed:', [
@@ -167,7 +264,7 @@ class MediaController extends BaseController
     public function getDirectories(Request $request): mixed
     {
         $service    = $this->getService();
-        $baseFolder = $request->get('base_folder', '/');
+        $baseFolder = $this->scopedPath($request->get('base_folder', '/'));
         $data       = $service->getDirectories($baseFolder);
 
         return response()->json([
@@ -189,7 +286,7 @@ class MediaController extends BaseController
     {
         try {
             $folderName = $request->get('name');
-            $parentId   = $request->get('parent_id', '/');
+            $parentId   = $this->scopedPath($request->get('parent_id', '/'));
 
             $fullPath = $parentId === '/' ? "/{$folderName}" : "{$parentId}/{$folderName}";
 
@@ -220,7 +317,7 @@ class MediaController extends BaseController
                 throw new Exception(trans('panel/media.invalid_params'));
             }
 
-            $originName = $this->normalizePath($originName);
+            $originName = $this->normalizePath($this->scopedPath($originName));
 
             $dirPath = dirname($originName);
             $newPath = $dirPath === '/' ? "/{$newName}" : "{$dirPath}/{$newName}";
@@ -257,8 +354,8 @@ class MediaController extends BaseController
     public function destroyFiles(DeleteFilesRequest $request): mixed
     {
         try {
-            $basePath = $request->input('path');
-            $files    = $request->input('files');
+            $basePath = $this->scopedPath($request->input('path'));
+            $files    = $this->scopedPaths((array) $request->input('files'));
 
             $service = $this->getService();
             $service->deleteFiles($basePath, $files);
@@ -281,7 +378,7 @@ class MediaController extends BaseController
     public function destroyDirectories(Request $request): mixed
     {
         try {
-            $folderName = $request->get('name');
+            $folderName = $this->scopedPath($request->get('name'));
             $service    = $this->getService();
             $service->deleteDirectoryOrFile($folderName);
 
@@ -303,8 +400,8 @@ class MediaController extends BaseController
     public function moveDirectories(Request $request): mixed
     {
         try {
-            $sourcePath = $request->get('source_path');
-            $destPath   = $request->get('dest_path');
+            $sourcePath = $this->scopedPath($request->get('source_path'));
+            $destPath   = $this->scopedPath($request->get('dest_path'));
             $service    = $this->getService();
             $service->moveDirectory($sourcePath, $destPath);
 
@@ -324,8 +421,8 @@ class MediaController extends BaseController
     public function moveFiles(MoveFilesRequest $request): mixed
     {
         try {
-            $files    = $request->input('files');
-            $destPath = $request->input('dest_path');
+            $files    = $this->scopedPaths((array) $request->input('files'));
+            $destPath = $this->scopedPath($request->input('dest_path'));
 
             $service = $this->getService();
             $service->moveFiles($files, $destPath);
@@ -351,32 +448,36 @@ class MediaController extends BaseController
     #[BodyParam('path', type: 'string', required: false, description: 'Target directory path')]
     public function uploadFiles(UploadFileRequest $request): mixed
     {
-        $service  = $this->getService();
-        $file     = $request->file('file');
-        $savePath = $request->get('path', '');
+        try {
+            $service  = $this->getService();
+            $file     = $request->file('file');
+            $savePath = $this->scopedPath($request->get('path', ''));
 
-        $originName = $file->getClientOriginalName();
-        $storageKey = $service->uploadFile($file, $savePath, $originName);
+            $originName = $file->getClientOriginalName();
+            $storageKey = $service->uploadFile($file, $savePath, $originName);
 
-        $data = [
-            'name'       => $originName,
-            'path'       => $storageKey,
-            'url'        => storage_url($storageKey),
-            'origin_url' => storage_url($storageKey),
-            'mime'       => $file->getMimeType(),
-        ];
+            $data = [
+                'name'       => $originName,
+                'path'       => $storageKey,
+                'url'        => storage_url($storageKey),
+                'origin_url' => storage_url($storageKey),
+                'mime'       => $file->getMimeType(),
+            ];
 
-        // The media id lets the browser post a canvas-captured poster frame
-        // back to media.set_poster right after the upload (#291). Poster if
-        // one is already linked (client-side capture may have run in the same
-        // request cycle) — freshly picked videos render their placeholder.
-        $media            = MediaFile::query()->where('storage_key', $storageKey)->first();
-        $data['media_id'] = $media?->id;
-        if ($media && $media->poster_media_id) {
-            $data['poster_url'] = media_poster_url(MediaUrlResolver::buildReference($media->id));
+            // The media id lets the browser post a canvas-captured poster frame
+            // back to media.set_poster right after the upload (#291). Poster if
+            // one is already linked (client-side capture may have run in the same
+            // request cycle) — freshly picked videos render their placeholder.
+            $media            = MediaFile::query()->where('storage_key', $storageKey)->first();
+            $data['media_id'] = $media?->id;
+            if ($media && $media->poster_media_id) {
+                $data['poster_url'] = media_poster_url(MediaUrlResolver::buildReference($media->id));
+            }
+
+            return json_success('success', $data);
+        } catch (Exception $e) {
+            return json_fail($e->getMessage());
         }
-
-        return json_success('success', $data);
     }
 
     /**
@@ -486,8 +587,8 @@ class MediaController extends BaseController
     public function copyFiles(MoveFilesRequest $request): mixed
     {
         try {
-            $files    = $request->input('files');
-            $destPath = $request->input('dest_path');
+            $files    = $this->scopedPaths((array) $request->input('files'));
+            $destPath = $this->scopedPath($request->input('dest_path'));
 
             $service = $this->getService();
             $service->copyFiles($files, $destPath);

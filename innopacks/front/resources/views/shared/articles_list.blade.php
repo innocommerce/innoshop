@@ -53,7 +53,7 @@
           <div class="item-summary">{{ sub_string($article->summary, 180) }}</div>
         </div>
         <div class="item-date text-secondary">
-          <span><i class="bi bi-clock"></i> {{ $article->created_at->format('Y-m-d') }}</span>
+          <span><i class="bi bi-clock"></i> {{ $article->publish_date->format('Y-m-d') }}</span>
           <span class="ms-3"><i class="bi bi-eye"></i> {{ $article->viewed }}</span>
         </div>
       </div>

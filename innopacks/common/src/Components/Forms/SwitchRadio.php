@@ -21,12 +21,15 @@ class SwitchRadio extends Component
 
     public string $description;
 
-    public function __construct(string $name, ?bool $value, string $title, string $description = '')
+    public ?string $id;
+
+    public function __construct(string $name, ?bool $value, string $title, string $description = '', ?string $id = null)
     {
         $this->name        = $name;
         $this->title       = $title;
         $this->value       = (bool) $value;
         $this->description = $description;
+        $this->id          = $id;
     }
 
     /**

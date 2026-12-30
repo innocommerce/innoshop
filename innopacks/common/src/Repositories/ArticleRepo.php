@@ -89,7 +89,11 @@ class ArticleRepo extends BaseRepo
      */
     public function getLatestArticles(int $limit = 4): mixed
     {
-        $articles = $this->withActive()->builder()->orderByDesc('id')->limit($limit)->get();
+        $articles = $this->withActive()->builder()
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get();
         media_cover_preload($articles);
 
         return $articles;
@@ -173,14 +177,21 @@ class ArticleRepo extends BaseRepo
         $startDate  = $filters['start_date'] ?? '';
         $endDate    = $filters['end_date'] ?? '';
 
+        // date_basis=published_at filters on the storefront publish date
+        // (published_at, falling back to created_at); the default keeps
+        // the panel's "created time" range on created_at.
+        $dateColumn = ($filters['date_basis'] ?? '') === 'published_at'
+            ? DB::raw('COALESCE(published_at, created_at)')
+            : 'created_at';
+
         if ($dateFilter === 'today') {
-            $builder->whereDate('created_at', today());
+            $builder->whereDate($dateColumn, today());
         } elseif ($dateFilter === 'this_week') {
-            $builder->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]);
+            $builder->whereBetween($dateColumn, [now()->startOfWeek(), now()->endOfWeek()]);
         } elseif ($dateFilter === 'this_month') {
-            $builder->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()]);
+            $builder->whereBetween($dateColumn, [now()->startOfMonth(), now()->endOfMonth()]);
         } elseif ($dateFilter === 'custom' && $startDate && $endDate) {
-            $builder->whereBetween('created_at', [$startDate.' 00:00:00', $endDate.' 23:59:59']);
+            $builder->whereBetween($dateColumn, [$startDate.' 00:00:00', $endDate.' 23:59:59']);
         }
 
         return fire_hook_filter('repo.article.builder', $builder);
@@ -232,6 +243,7 @@ class ArticleRepo extends BaseRepo
             // column to a per-locale cover on image-less PATCHes.
             'image'               => $article->getRawOriginal('image'),
             'active'              => $article->active,
+            'published_at'        => $article->published_at,
             'tag_ids'             => $article->tags->pluck('id')->all(),
             'related_article_ids' => $article->relatedArticles->pluck('relation_id')->filter()->all(),
             'product_ids'         => $article->products->pluck('id')->all(),
@@ -251,7 +263,7 @@ class ArticleRepo extends BaseRepo
             unset($data['article_products']);
         }
 
-        $scalarKeys = ['catalog_id', 'slug', 'position', 'viewed', 'author', 'image', 'active', 'tag_ids', 'related_article_ids', 'product_ids'];
+        $scalarKeys = ['catalog_id', 'slug', 'position', 'viewed', 'author', 'image', 'active', 'published_at', 'tag_ids', 'related_article_ids', 'product_ids'];
         foreach ($scalarKeys as $key) {
             if (array_key_exists($key, $data)) {
                 $merged[$key] = $data[$key];
@@ -325,6 +337,14 @@ class ArticleRepo extends BaseRepo
             $priorLocaleImages = $article->translations()->pluck('image', 'locale')->all();
 
             $articleData = $this->handleData($data);
+
+            // Publish date is optional: absent = keep existing value on update,
+            // blank = NULL (storefront falls back to created_at).
+            if (array_key_exists('published_at', $data)) {
+                $publishedAt                 = $data['published_at'];
+                $articleData['published_at'] = ($publishedAt === '' || $publishedAt === null) ? null : $publishedAt;
+            }
+
             $article->fill($articleData);
             $article->saveOrFail();
 

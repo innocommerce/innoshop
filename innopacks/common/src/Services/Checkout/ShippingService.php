@@ -91,7 +91,7 @@ class ShippingService
             }
         }
 
-        fire_hook_filter('common.service.checkout.shipping.methods', $shippingMethods);
+        $shippingMethods = fire_hook_filter('common.service.checkout.shipping.methods', $shippingMethods);
 
         return self::$shippingMethods = $shippingMethods;
     }

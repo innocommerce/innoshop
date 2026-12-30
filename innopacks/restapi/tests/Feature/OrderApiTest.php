@@ -127,7 +127,8 @@ class OrderApiTest extends TestCase
 
     private function withCustomerToken(Customer $customer): static
     {
-        $token = $customer->createToken('test', ['customer'])->plainTextToken;
+        // Match the first-party customer tokens (wildcard ability).
+        $token = $customer->createToken('customer-token')->plainTextToken;
 
         return $this->withHeader('Authorization', 'Bearer '.$token);
     }

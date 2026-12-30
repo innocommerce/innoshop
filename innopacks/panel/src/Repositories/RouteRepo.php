@@ -9,11 +9,12 @@
 
 namespace InnoShop\Panel\Repositories;
 
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Spatie\Permission\Exceptions\PermissionDoesNotExist;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * @phpstan-consistent-constructor
@@ -28,23 +29,42 @@ class RouteRepo
         'content_ai.generate', 'content_ai.generate_batch', 'content_ai.list_models', 'content_ai.chat',
     ];
 
-    private Role $adminRole;
+    /**
+     * Helper endpoints that should reuse an existing permission instead of
+     * requiring a brand-new Spatie permission slug (roles only pick up new
+     * slugs after re-saving the role in panel).
+     *
+     * Keys are panel route names without the `panel.` prefix.
+     *
+     * @var array<string, list<string>>
+     */
+    const PERMISSION_ALIASES = [
+        // Lazy-loaded cascader for bulk category assignment on products index.
+        'products.category_options' => ['products_index', 'products_edit', 'products_update', 'products_bulk_update'],
+        // Platform review of a product: part of the product management
+        // rights, no separate permission to hand out. The route itself is
+        // registered by the pack that owns the feature (see the supplier
+        // pack), the panel only maps it to the existing product rights.
+        'products.audit' => ['products_index', 'products_edit'],
+    ];
+
+    private ?Role $adminRole;
 
     private array $systemModules = [];
 
     /**
-     * @param  Role  $adminRole
+     * @param  Role|null  $adminRole
      */
-    public function __construct(Role $adminRole)
+    public function __construct(?Role $adminRole = null)
     {
         $this->adminRole = $adminRole;
     }
 
     /**
-     * @param  Role  $adminRole
+     * @param  Role|null  $adminRole
      * @return static
      */
-    public static function getInstance(Role $adminRole): static
+    public static function getInstance(?Role $adminRole = null): static
     {
         return new static($adminRole);
     }
@@ -90,7 +110,7 @@ class RouteRepo
             }
 
             $routeName = substr($routeName, strlen($panelPrefix));
-            if (in_array($routeName, self::IGNORE_LIST)) {
+            if (in_array($routeName, self::IGNORE_LIST) || isset(self::PERMISSION_ALIASES[$routeName])) {
                 continue;
             }
 
@@ -163,12 +183,75 @@ class RouteRepo
      */
     private function hasPermission($permission): bool
     {
+        if (! $this->adminRole) {
+            return false;
+        }
+
         try {
             return $this->adminRole->hasPermissionTo($permission);
         } catch (PermissionDoesNotExist $e) {
-            Log::error($e->getMessage());
+            // A freshly deployed pack ships panel routes before the matching
+            // Spatie permission rows exist. Create the row on the fly so the
+            // roles page can offer it instead of logging one error per route.
+            Permission::findOrCreate($permission, 'admin');
 
-            return false;
+            try {
+                return $this->adminRole->hasPermissionTo($permission);
+            } catch (PermissionDoesNotExist) {
+                return false;
+            }
         }
+    }
+
+    /**
+     * Collect every permission slug derived from the registered panel routes.
+     *
+     * @return array<int, string>
+     */
+    public function getPermissionSlugs(): array
+    {
+        $slugs = [];
+        foreach ($this->getPanelRoutes() as $routes) {
+            foreach ($routes as $route) {
+                $slugs[] = str_replace('.', '_', $route['route_name']);
+            }
+        }
+
+        return array_values(array_unique($slugs));
+    }
+
+    /**
+     * Create the Spatie permission rows that the deployed panel routes need
+     * but the database does not have yet.
+     *
+     * Without this a new pack makes every permission lookup for its routes
+     * throw PermissionDoesNotExist until somebody saves a role by hand.
+     *
+     * @return int number of created permissions
+     */
+    public function syncMissingPermissions(): int
+    {
+        $created = 0;
+        foreach ($this->getPermissionSlugs() as $slug) {
+            try {
+                Permission::findByName($slug, 'admin');
+
+                continue;
+            } catch (PermissionDoesNotExist) {
+                // Not registered yet, create it below.
+            }
+
+            Permission::create([
+                'name'       => $slug,
+                'guard_name' => 'admin',
+            ]);
+            $created++;
+        }
+
+        if ($created > 0) {
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+        }
+
+        return $created;
     }
 }

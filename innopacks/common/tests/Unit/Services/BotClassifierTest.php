@@ -53,6 +53,16 @@ class BotClassifierTest extends TestCase
         $this->assertSame('suspicious', $result['category']);
     }
 
+    public function test_lightpanda_agent_browser_is_classified(): void
+    {
+        // The 2026-11-12 wave hauled ~21k sessions past the keyword list
+        // with this bare UA — no bot/crawl/spider token anywhere in it.
+        $result = BotClassifier::classify('Lightpanda/1.0');
+        $this->assertTrue($result['is_bot']);
+        $this->assertSame('lightpanda', $result['brand']);
+        $this->assertSame('other', $result['category']);
+    }
+
     public function test_empty_user_agent_is_bot(): void
     {
         $result = BotClassifier::classify('');

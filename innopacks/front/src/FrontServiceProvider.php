@@ -57,6 +57,7 @@ class FrontServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 Commands\GenerateSiteTxtCommand::class,
+                Commands\GenerateSitemapCommand::class,
             ]);
         }
     }

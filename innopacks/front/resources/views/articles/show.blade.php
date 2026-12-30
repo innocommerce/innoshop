@@ -27,7 +27,7 @@
           </div>
           @endif
           <div class="newes-top">
-            <div class="newes-time"><i class="bi bi-clock"></i> {{ $article->created_at->format('Y-m-d') }}</div>
+            <div class="newes-time"><i class="bi bi-clock"></i> {{ $article->publish_date->format('Y-m-d') }}</div>
             <div class="newes-author"><i class="bi bi-person-square"></i> {{ $article->author ?? '' }}</div>
             <div class="newes-author"><i class="bi bi-ui-radios-grid"></i> {{ $article->catalog?->title }}</div>
             <div class="newes-author"><i class="bi bi-eye"></i> {{ $article->viewed }}</div>

@@ -712,14 +712,14 @@ final class Plugin implements Arrayable, ArrayAccess
 
         // Try to get README file for current locale
         if ($localeCode) {
-            $localizedReadme = $this->getPath().DIRECTORY_SEPARATOR.'README.'.$localeCode.'.md';
+            $localizedReadme = $this->resolveDocFile('README.'.$localeCode.'.md');
             if (file_exists($localizedReadme)) {
                 return $localizedReadme;
             }
         }
 
         // Fallback to default README.md
-        return $this->getPath().DIRECTORY_SEPARATOR.'README.md';
+        return $this->resolveDocFile('README.md');
     }
 
     /**
@@ -749,13 +749,41 @@ final class Plugin implements Arrayable, ArrayAccess
         $localeCode = plugin_locale_code();
 
         if ($localeCode) {
-            $localized = $this->getPath().DIRECTORY_SEPARATOR.'dev.'.$localeCode.'.md';
+            $localized = $this->resolveDocFile('dev.'.$localeCode.'.md');
             if (file_exists($localized)) {
                 return $localized;
             }
         }
 
-        return $this->getPath().DIRECTORY_SEPARATOR.'dev.md';
+        return $this->resolveDocFile('dev.md');
+    }
+
+    /**
+     * Resolve a documentation file inside the plugin directory, tolerating
+     * filename case differences. Linux filesystems are case-sensitive, so a
+     * plugin shipping readme.md is invisible to an exact README.md lookup
+     * (macOS APFS masks this locally). The exact-case match wins; otherwise
+     * a single case-insensitive directory scan keeps the doc discoverable.
+     *
+     * @param  string  $fileName  Expected file name, e.g. "README.md" or "dev.md"
+     * @return string Absolute path (returned unchanged when no match exists)
+     */
+    private function resolveDocFile(string $fileName): string
+    {
+        $dir  = $this->getPath();
+        $path = $dir.DIRECTORY_SEPARATOR.$fileName;
+
+        if (file_exists($path)) {
+            return $path;
+        }
+
+        foreach (scandir($dir) ?: [] as $entry) {
+            if (strcasecmp($entry, $fileName) === 0) {
+                return $dir.DIRECTORY_SEPARATOR.$entry;
+            }
+        }
+
+        return $path;
     }
 
     /**

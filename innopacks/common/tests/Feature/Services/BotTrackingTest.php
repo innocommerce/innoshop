@@ -9,7 +9,6 @@
 
 namespace InnoShop\Common\Tests\Feature\Services;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +20,6 @@ use Tests\TestCase;
 
 class BotTrackingTest extends TestCase
 {
-    use RefreshDatabase;
 
     public function test_bot_request_goes_to_bot_daily_and_never_to_visits(): void
     {

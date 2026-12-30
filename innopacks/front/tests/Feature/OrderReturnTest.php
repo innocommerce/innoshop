@@ -163,7 +163,7 @@ class OrderReturnTest extends TestCase
         $victimItem  = $this->createItem($victimOrder, 'VSKU-API', 'Victim Product API', 1, 30.0);
 
         $attacker = $this->createCustomer('attacker-api@example.com', 'Attacker API');
-        $token    = $attacker->createToken('test', ['customer'])->plainTextToken;
+        $token    = $attacker->createToken('customer-token')->plainTextToken;
 
         $response = $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson('/api/order_returns', [

@@ -13,8 +13,10 @@ namespace InnoShop\Panel\Services;
 
 use Exception;
 use FilesystemIterator;
+use Illuminate\Support\Facades\Artisan;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use Throwable;
 
 class ThemeDemoService extends BaseService
 {
@@ -81,6 +83,7 @@ class ThemeDemoService extends BaseService
         try {
             $seeder($dir);
             smart_log('info', '[ThemeDemo] PHP seeder completed successfully');
+            $this->regenerateSiteTxt();
         } catch (Exception $e) {
             smart_log('error', '[ThemeDemo] PHP seeder failed', [
                 'error' => $e->getMessage(),
@@ -88,6 +91,28 @@ class ThemeDemoService extends BaseService
             throw new Exception(__('panel/themes.error_demo_seeder_failed', [
                 'error' => $e->getMessage(),
             ]));
+        }
+    }
+
+    /**
+     * Regenerate robots.txt and llms.txt after a demo import.
+     *
+     * Both files describe site content — llms.txt even links every product —
+     * so a demo import leaves the previously generated files pointing at
+     * data that no longer exists.
+     *
+     * @return void
+     */
+    protected function regenerateSiteTxt(): void
+    {
+        try {
+            Artisan::call('site:generate-txt');
+            smart_log('info', '[ThemeDemo] robots.txt and llms.txt regenerated');
+        } catch (Throwable $e) {
+            // A side effect file must never fail the import itself.
+            smart_log('error', '[ThemeDemo] Failed to regenerate robots.txt / llms.txt', [
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 

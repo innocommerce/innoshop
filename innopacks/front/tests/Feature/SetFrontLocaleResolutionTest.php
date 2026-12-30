@@ -98,25 +98,26 @@ class SetFrontLocaleResolutionTest extends TestCase
     #[Test]
     public function it_ignores_a_locale_that_has_no_storefront_routes(): void
     {
-        // 'ja' is enabled in the panel but its routes are not registered yet
-        $this->createLocaleWithoutRoute('ja');
+        // 'zz' is a fictional code no seeder or route registration uses, so it
+        // is enabled in the panel but its storefront routes are not registered.
+        $this->createLocaleWithoutRoute('zz');
 
         $resolver = $this->mockResolver();
-        $resolver->shouldReceive('resolveFromIp')->once()->with('8.8.8.8', $this->anything())->andReturn('ja');
+        $resolver->shouldReceive('resolveFromIp')->once()->with('8.8.8.8', $this->anything())->andReturn('zz');
 
         $this->enableIpDetection();
 
         $this->runMiddleware($this->request('/'));
 
-        // Serving 'ja' would send the visitor to a 404, so the default is used
+        // Serving 'zz' would send the visitor to a 404, so the default is used
         $this->assertSame('en', app()->getLocale());
     }
 
     #[Test]
     public function it_does_not_redirect_to_a_locale_without_storefront_routes(): void
     {
-        $this->createLocaleWithoutRoute('ja');
-        session(['locale' => 'ja']);
+        $this->createLocaleWithoutRoute('zz');
+        session(['locale' => 'zz']);
 
         $this->enableIpDetection();
 

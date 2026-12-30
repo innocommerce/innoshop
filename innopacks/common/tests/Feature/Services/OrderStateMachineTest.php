@@ -9,7 +9,6 @@
 
 namespace InnoShop\Common\Tests\Feature\Services;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use InnoShop\Common\Models\Customer;
 use InnoShop\Common\Models\Order;
@@ -23,7 +22,6 @@ use Tests\TestCase;
  */
 class OrderStateMachineTest extends TestCase
 {
-    use RefreshDatabase;
 
     public function test_paid_to_cancelled_restores_stock(): void
     {

@@ -12,6 +12,8 @@ namespace InnoShop\Mcp\Http\Controllers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use InnoShop\Aicore\Services\ToolRegistry;
+use InnoShop\Aicore\Support\ToolScope;
+use InnoShop\Aicore\Tools\BaseTool;
 use InnoShop\Mcp\McpAccess;
 
 class McpController
@@ -28,7 +30,9 @@ class McpController
             'loginUrl' => url('/api/panel/login'),
             // The doc page lists every tool; write tools carry a badge and the
             // note below. The protocol itself still filters them (see server).
-            'tools'         => $registry->all(),
+            // Supplier-scoped tools belong to /supplier/mcp and are documented
+            // in the supplier center — they are not leaked on this public page.
+            'tools'         => ToolScope::filter($registry->all(), BaseTool::SCOPE_ADMIN),
             'writeEnabled'  => McpAccess::writeEnabled(),
             'locales'       => $locales,
             'currentLocale' => $locales[app()->getLocale()] ?? reset($locales),

@@ -14,7 +14,7 @@
                 </a>
               </div>
 
-              <p style="height:2px;background-color: #944FE8;border: 0;font-size:0;padding:0;width:100%;margin-top:10px;"></p>
+              <p style="height:2px;background-color: {{ mail_accent_color() }};border: 0;font-size:0;padding:0;width:100%;margin-top:10px;"></p>
               <div
                   style="background-color:#fff; padding:23px 0 20px;box-shadow: 0px 1px 1px 0px rgba(122, 55, 55, 0.2);text-align:left;">
                 <table style="width:100%;font-weight:300;margin-bottom:10px;border-collapse:collapse;text-align:left;">
@@ -29,7 +29,7 @@
                     <td style="width:3.2%;max-width:30px;"></td>
                     <td style="max-width:540px;">
                       <p style="max-width: 100%; margin:auto;font-size:12px;color:#999;text-align:center;line-height:22px;">
-                        {{ config('app.name') }} &copy; {{ date('Y') }} All Rights Reserved
+                        {{ front_store_name() }} &copy; {{ date('Y') }} All Rights Reserved
                         </p>
                       </td>
                       <td style="width:3.2%;max-width:30px;"></td>

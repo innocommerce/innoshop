@@ -23,13 +23,20 @@ class Images extends Component
 
     public int $max;
 
-    public function __construct(string $name, ?string $title, int $max = 0, string $type = 'common', $values = [])
+    /**
+     * Folder the media picker is jailed into (relative to the media root),
+     * e.g. "suppliers/9/factory". Empty = the whole media library.
+     */
+    public string $scope;
+
+    public function __construct(string $name, ?string $title, int $max = 0, string $type = 'common', $values = [], string $scope = '')
     {
         $this->name   = $name;
         $this->values = $values;
         $this->max    = $max;
         $this->type   = $type;
         $this->title  = $title ?? '';
+        $this->scope  = $scope;
     }
 
     /**

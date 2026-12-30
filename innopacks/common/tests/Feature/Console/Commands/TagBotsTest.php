@@ -9,7 +9,6 @@
 
 namespace InnoShop\Common\Tests\Feature\Console\Commands;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +19,6 @@ use Mockery;
 
 class TagBotsTest extends TestCase
 {
-    use RefreshDatabase;
 
     private Carbon $date;
 

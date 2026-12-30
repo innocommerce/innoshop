@@ -9,6 +9,7 @@
       <div class="col-md-6">
         <x-common-form-switch-radio title="{{ __('mcp::setting.enable_mcp') }}" name="mcp_enabled"
                                     value="{{ old('mcp_enabled', system_setting('mcp_enabled', false)) }}"/>
+        <div class="text-muted small mt-1">{{ __('mcp::setting.enable_mcp_hint') }}</div>
       </div>
       <div class="col-md-6">
         <x-common-form-switch-radio title="{{ __('mcp::setting.enable_mcp_write') }}" name="mcp_write_enabled"
@@ -18,8 +19,9 @@
     </div>
     <div class="row mt-3">
       <div class="col-md-6">
-        <label class="form-label small text-muted mb-1">{{ __('mcp::setting.endpoint_url') }}</label>
-        <code class="d-block small">{{ url('/mcp') }}</code>
+        <x-common-form-switch-radio title="{{ __('mcp::setting.enable_mcp_seller') }}" name="mcp_seller_enabled"
+                                    value="{{ old('mcp_seller_enabled', system_setting('mcp_seller_enabled', false)) }}"/>
+        <div class="text-muted small mt-1">{{ __('mcp::setting.enable_mcp_seller_hint') }}</div>
       </div>
       <div class="col-md-6">
         <label class="form-label small text-muted mb-1">{{ __('mcp::setting.auth_header') }}</label>
@@ -27,6 +29,17 @@
         <div class="text-muted small mt-1">
           {!! __('mcp::setting.token_hint', ['url' => panel_route('account.index')]) !!}
         </div>
+      </div>
+    </div>
+    <div class="row mt-3">
+      <div class="col-md-6">
+        <label class="form-label small text-muted mb-1">{{ __('mcp::setting.admin_endpoint_url') }}</label>
+        <code class="d-block small">{{ url('/mcp') }}</code>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small text-muted mb-1">{{ __('mcp::setting.seller_endpoint_url') }}</label>
+        <code class="d-block small">{{ url(\InnoShop\Mcp\McpAccess::sellerEndpointPath()) }}</code>
+        <div class="text-muted small mt-1">{{ __('mcp::setting.seller_endpoint_hint') }}</div>
       </div>
     </div>
 

@@ -11,6 +11,8 @@ namespace InnoShop\Aicore\Agents;
 
 use InnoShop\Aicore\Contracts\ToolInterface;
 use InnoShop\Aicore\Services\ToolRegistry;
+use InnoShop\Aicore\Support\ToolScope;
+use InnoShop\Aicore\Tools\BaseTool;
 use InnoShop\Aicore\Tools\LaravelAiToolAdapter;
 use Laravel\Ai\Attributes\MaxSteps;
 use Laravel\Ai\Contracts\Agent;
@@ -99,15 +101,20 @@ PROMPT;
 
     /**
      * Tools the current admin is allowed to invoke.
+     * Supplier-scoped tools (/supplier/mcp) are excluded — they resolve their
+     * ownership from a supplier token and would be meaningless in the panel.
      *
      * @return array<string, ToolInterface>
      */
     private function permittedTools(ToolRegistry $registry): array
     {
-        return $registry->permitted(function (string $permission): bool {
-            $admin = auth('admin')->user();
+        return ToolScope::filter(
+            $registry->permitted(function (string $permission): bool {
+                $admin = auth('admin')->user();
 
-            return $admin !== null && $admin->can($permission);
-        });
+                return $admin !== null && $admin->can($permission);
+            }),
+            BaseTool::SCOPE_ADMIN
+        );
     }
 }

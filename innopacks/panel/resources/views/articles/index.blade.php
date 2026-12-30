@@ -27,6 +27,8 @@
             <td>{{ __('panel/article.title') }}</td>
             <td class="d-none d-md-table-cell">{{ __('panel/article.catalog') }}</td>
             <td class="d-none d-md-table-cell">{{ __('panel/common.slug') }}</td>
+            <td class="d-none d-lg-table-cell">{{ __('panel/common.created_at') }}</td>
+            <td class="text-nowrap">{{ __('panel/article.published_at') }}</td>
             <td>{{ __('common/base.position') }}</td>
             <td>{{ __('panel/common.active') }}</td>
             <td>{{ __('panel/common.actions') }}</td>
@@ -68,6 +70,8 @@
                     {{ sub_string($item->slug ?: '-', 32) }}
                   </a>
                 </td>
+                <td class="d-none d-lg-table-cell text-nowrap">{{ $item->created_at?->format('Y-m-d H:i') }}</td>
+                <td class="text-nowrap">{{ $item->publish_date?->format('Y-m-d H:i') }}</td>
                 <td>{{ $item->position }}</td>
                 <td>@include('panel::shared.list_switch', ['value' => $item->active, 'url' => panel_route('articles.active', $item->id)])</td>
                 <td>
@@ -90,7 +94,7 @@
           @else
             <tbody>
             <tr>
-              <td colspan="8">
+              <td colspan="10">
                 <x-common-no-data/>
               </td>
             </tr>

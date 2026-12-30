@@ -11,6 +11,11 @@
 
 @section('content')
 <div class="card h-min-600" id="app">
+  @include('panel::setting-group-tabs', ['tabs' => [
+      ['title' => __('panel/menu.countries'), 'route' => 'countries.index'],
+      ['title' => __('panel/menu.states'), 'route' => 'states.index'],
+      ['title' => __('panel/menu.regions'), 'route' => 'regions.index']
+  ]])
   <div class="card-body">
 
     <x-panel-data-data-search

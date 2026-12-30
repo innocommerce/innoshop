@@ -169,13 +169,18 @@ class OSSService implements MediaInterface
 
             $storageKey = StorageService::storageKey($key);
 
+            $mediaFile = null;
             try {
-                $resolver->registerFromUploadedFile($file, $storageKey, $this->config['driver']);
+                $mediaFile = $resolver->registerFromUploadedFile($file, $storageKey, $this->config['driver']);
             } catch (\Throwable $e) {
                 Log::warning('Media register failed: '.$e->getMessage(), ['storage_key' => $storageKey]);
             }
 
-            return $storageKey;
+            // Answer with the row's final key: a post-processor that runs
+            // inside registration (a plugin optimizing the upload) may
+            // relocate the row, and the client must receive the key that is
+            // actually live (#176).
+            return $mediaFile?->storage_key ?? $storageKey;
         } catch (Exception $e) {
             Log::error('OSS upload failed:', [
                 'error' => $e->getMessage(),

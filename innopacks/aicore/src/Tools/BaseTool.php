@@ -14,6 +14,16 @@ use InnoShop\Aicore\Contracts\ToolInterface;
 abstract class BaseTool implements ToolInterface
 {
     /**
+     * Audience scope of a tool: "admin" tools run in the panel AI assistant
+     * and the admin MCP endpoint (/mcp); "supplier" tools are exposed on the
+     * supplier MCP endpoint (/supplier/mcp) and resolve their ownership from
+     * the authenticated supplier token instead of a supplier_id argument.
+     */
+    public const SCOPE_ADMIN = 'admin';
+
+    public const SCOPE_SUPPLIER = 'supplier';
+
+    /**
      * SEO TDK fields shared by all translatable content entities.
      */
     public const META_FIELDS = ['meta_title', 'meta_description', 'meta_keywords'];
@@ -26,6 +36,17 @@ abstract class BaseTool implements ToolInterface
     public function isWrite(): bool
     {
         return $this->write;
+    }
+
+    /**
+     * Which audience this tool serves. Not part of the ToolInterface contract
+     * on purpose: external plugins implementing the interface directly keep
+     * working, and consumers read the scope through ToolScope::of() which
+     * falls back to "admin" when the method is absent.
+     */
+    public function scope(): string
+    {
+        return self::SCOPE_ADMIN;
     }
 
     /**

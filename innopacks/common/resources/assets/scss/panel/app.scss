@@ -1,0 +1,5 @@
+// common pack 对 panel bundle 的样式贡献（panel 贡献区入口）。
+// 由项目侧 build.js 的 composePanelEntry() 构建期自动发现并拼进 panel 组合；
+// 本文件只含「渲染在 panel 布局里的通用收件箱 UI」所需样式。
+
+@import '../inbox';

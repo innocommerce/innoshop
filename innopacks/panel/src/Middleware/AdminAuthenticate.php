@@ -36,8 +36,20 @@ class AdminAuthenticate extends Middleware
             return $next($request);
         }
 
+        $admin   = current_admin();
+        $aliases = RouteRepo::PERMISSION_ALIASES[$routeCode] ?? null;
+        if ($aliases !== null) {
+            if (! $admin->canAny($aliases)) {
+                app()->setLocale(panel_locale_code());
+
+                return response()->view('panel::errors.403', [], 403);
+            }
+
+            return $next($request);
+        }
+
         $routeCode = str_replace('.', '_', $routeCode);
-        if (! current_admin()->can($routeCode)) {
+        if (! $admin->can($routeCode)) {
             app()->setLocale(panel_locale_code());
 
             return response()->view('panel::errors.403', [], 403);

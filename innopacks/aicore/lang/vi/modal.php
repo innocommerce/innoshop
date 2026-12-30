@@ -8,5 +8,14 @@
  */
 
 return [
-    'ai_generate' => 'Tạo ra al',
+    'ai_generate'           => 'Tạo ra al',
+    'ai_all_languages'      => 'Tất cả ngôn ngữ',
+    'ai_final_prompt'       => 'Câu lệnh cuối cùng:',
+    'ai_mode_pro'           => 'Chuyên nghiệp',
+    'ai_mode_simple'        => 'Đơn giản',
+    'ai_prompt'             => 'Câu lệnh',
+    'ai_result'             => 'Kết quả',
+    'ai_result_hint'        => 'Kết quả có thể chỉnh sửa; nhấn Áp dụng để ghi lại vào trường',
+    'ai_result_placeholder' => 'Kết quả sẽ xuất hiện ở đây sau khi tạo',
+    'ai_target_language'    => 'Ngôn ngữ đích',
 ];

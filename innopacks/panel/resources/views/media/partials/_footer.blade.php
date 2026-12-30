@@ -712,14 +712,22 @@
         },
 
         // Save current path to localStorage (scoped per storage driver —
-        // switching local/COS/OSS resets to root since trees differ)
+        // switching local/COS/OSS resets to root since trees differ; a
+        // scoped browser keeps its own key so the last path of the global
+        // browser never leaks into the jail)
+        storagePathKey() {
+          const scope = (window.mediaConfig && window.mediaConfig.scope) || '';
+          const suffix = scope ? '_' + scope.replace(/[^a-zA-Z0-9_-]/g, '_') : '';
+          return 'media_last_path_{{ system_setting("media_driver", "local") }}' + suffix;
+        },
+
         saveCurrentPath(path) {
-          try { localStorage.setItem('media_last_path_{{ system_setting("media_driver", "local") }}', path || '/'); } catch(e) {}
+          try { localStorage.setItem(this.storagePathKey(), path || '/'); } catch(e) {}
         },
 
         // Get last saved path
         getSavedPath() {
-          try { return localStorage.getItem('media_last_path_{{ system_setting("media_driver", "local") }}') || '/'; } catch(e) { return '/'; }
+          try { return localStorage.getItem(this.storagePathKey()) || '/'; } catch(e) { return '/'; }
         },
 
         // Recursively find node by path

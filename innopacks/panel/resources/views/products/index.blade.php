@@ -3,6 +3,10 @@
   $layoutView       = $layoutView  ?? 'panel::layouts.app';
   $showBulkActions  = $showBulkActions ?? true;
   $showCopyAction   = $showCopyAction ?? true;
+  // Row action menu ("更多") needs the copy URL before the product id is known.
+  $copyUrlTemplate  = $showCopyAction && \Illuminate\Support\Facades\Route::has($routePrefix . '.products.copy')
+    ? route($routePrefix . '.products.copy', ['__PRODUCT_ID__'])
+    : null;
 @endphp
 @extends($layoutView)
 @section('body-class', 'page-product')
@@ -95,14 +99,6 @@
                         __('common/base.edit')}}</el-button>
                       </a>
                     </div>
-                    @if($showCopyAction)
-                    <div>
-                      <a href="{{ route($routePrefix . '.products.copy', [$product->id]) }}">
-                        <el-button size="small" plain type="warning">{{
-                        __('common/base.copy')}}</el-button>
-                      </a>
-                    </div>
-                    @endif
                     <div>
                       <form ref="deleteForm" action="{{ route($routePrefix . '.products.destroy', [$product->id]) }}"
                             method="POST"
@@ -112,6 +108,20 @@
                         <el-button size="small" type="danger" plain @click="open({{$product->id}})">{{
                         __('common/base.delete')}}</el-button>
                       </form>
+                    </div>
+                    <div>
+                      <el-dropdown trigger="click" @command="(command) => onMoreCommand(command, {{ $product->id }})">
+                        <el-button size="small" plain type="info">{{
+                        __('panel/common.more') }} <i class="bi bi-chevron-down"></i></el-button>
+                        <template #dropdown>
+                          <el-dropdown-menu>
+                            @if($showCopyAction)
+                              <el-dropdown-item command="copy">{{ __('common/base.copy') }}</el-dropdown-item>
+                            @endif
+                            @hookinsert('panel.product.list.table.row.action_items', $product)
+                          </el-dropdown-menu>
+                        </template>
+                      </el-dropdown>
                     </div>
                   </div>
                 </td>
@@ -144,7 +154,9 @@
         const deleteForm = ref(null);
         const checkedIds = ref([]);
         const checkAllBox = ref(null);
-        const categoryCascaderOptions = @json($categoryOptions);
+        const categoryCascaderOptions = ref([]);
+        let categoryOptionsLoaded = false;
+        let categoryOptionsLoading = null;
 
         const dialogVisible = ref({
           price: false,
@@ -159,6 +171,35 @@
           categories: [],
           quantity: {mode: 'reset', value: null},
         });
+
+        const loadCategoryOptions = () => {
+          if (categoryOptionsLoaded) {
+            return Promise.resolve(categoryCascaderOptions.value);
+          }
+          if (categoryOptionsLoading) {
+            return categoryOptionsLoading;
+          }
+
+          categoryOptionsLoading = axios.get("{{ route($routePrefix . '.products.category_options') }}")
+            .then((response) => {
+              const options = Array.isArray(response) ? response : (response?.data ?? []);
+              categoryCascaderOptions.value = options;
+              categoryOptionsLoaded = true;
+              return options;
+            })
+            .catch((error) => {
+              ElMessage({
+                type: 'error',
+                message: error.response?.data?.message || error.message || '{{ __("common/base.error") }}',
+              });
+              return [];
+            })
+            .finally(() => {
+              categoryOptionsLoading = null;
+            });
+
+          return categoryOptionsLoading;
+        };
 
         const open = (index) => {
           ElMessageBox.confirm(
@@ -236,6 +277,20 @@
           });
         };
 
+        // The "更多" menu only knows the actions the panel ships itself.
+        // Everything a pack adds through the row.action_items hook is
+        // dispatched as a DOM event, so the panel stays unaware of it.
+        const onMoreCommand = (command, id) => {
+          if (command === 'copy') {
+            window.location.href = @json($copyUrlTemplate).replace('__PRODUCT_ID__', id);
+            return;
+          }
+
+          document.dispatchEvent(new CustomEvent('panel:product-row-action', {
+            detail: {command: command, id: id},
+          }));
+        };
+
         // Debounce function
         const debounce = (func, wait) => {
           let timeout;
@@ -258,11 +313,25 @@
             return;
           }
 
-          if (dialogVisible.value.hasOwnProperty(action)) {
-            dialogVisible.value[action] = true;
-          } else {
+          if (!dialogVisible.value.hasOwnProperty(action)) {
             console.log('Action not implemented:', action);
+            return;
           }
+
+          if (action === 'categories') {
+            const loading = ElLoading.service({
+              lock: true,
+              text: '{{ __("panel/product.processing") }}',
+              background: 'rgba(0, 0, 0, 0.7)'
+            });
+            loadCategoryOptions().finally(() => {
+              loading.close();
+              dialogVisible.value.categories = true;
+            });
+            return;
+          }
+
+          dialogVisible.value[action] = true;
         }, 300);
 
         const submitBulkUpdate = (action) => {
@@ -402,13 +471,16 @@
           bulkFormData,
           submitBulkUpdate,
           bulkAIGenerate,
-          categoryCascaderOptions
+          categoryCascaderOptions,
+          onMoreCommand,
         };
       }
     });
     app.use(ElementPlus);
     app.mount('#app');
     
+    @hookinsert('panel.product.list.row_actions.script.after')
+
     // Initialize Bootstrap tooltips
     document.addEventListener('DOMContentLoaded', function() {
       const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));

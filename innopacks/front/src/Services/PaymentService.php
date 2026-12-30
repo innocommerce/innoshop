@@ -12,6 +12,7 @@ namespace InnoShop\Front\Services;
 use Exception;
 use Illuminate\Support\Str;
 use InnoShop\Common\Models\Order;
+use InnoShop\Common\Services\StateMachineService;
 
 /**
  * @phpstan-consistent-constructor
@@ -47,10 +48,13 @@ class PaymentService
      */
     public function pay(): mixed
     {
+        // Terminal orders no longer accept payment — route to the themed
+        // result pages instead of dumping the raw exception text.
+        if ($this->order->status != 'unpaid') {
+            return redirect($this->statusReturnUrl());
+        }
+
         try {
-            if ($this->order->status != 'unpaid') {
-                throw new Exception("Order status must be unpaid, now is {$this->order->status}!");
-            }
             $originCode  = $this->billingMethodCode;
             $paymentCode = Str::studly($originCode);
             $viewPath    = fire_hook_filter("service.payment.pay.$originCode.view", "$paymentCode::payment");
@@ -74,6 +78,37 @@ class PaymentService
         } catch (Exception $e) {
             return view('orders.pay', ['order' => $this->order, 'error' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * Landing URL for a non-unpaid order: owners go to their account order
+     * page, other paid orders to the themed success page (payment_token
+     * authorizes guest access), cancelled/voided orders to the fail page.
+     */
+    private function statusReturnUrl(): string
+    {
+        $paidLike = in_array($this->order->status, [
+            StateMachineService::PAID,
+            StateMachineService::SHIPPED,
+            StateMachineService::COMPLETED,
+        ], true);
+
+        if (! $paidLike) {
+            return front_route('payment.fail', [
+                'order_number' => $this->order->number,
+                'token'        => $this->order->payment_token,
+            ]);
+        }
+
+        $customerId = current_customer_id();
+        if ($customerId > 0 && (int) $this->order->customer_id === $customerId) {
+            return account_route('orders.number_show', $this->order->number);
+        }
+
+        return front_route('payment.success', [
+            'order_number' => $this->order->number,
+            'token'        => $this->order->payment_token,
+        ]);
     }
 
     /**

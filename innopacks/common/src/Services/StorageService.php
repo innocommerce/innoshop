@@ -157,9 +157,7 @@ class StorageService
         }
 
         if (str_starts_with($image, 'http')) {
-            $ossMode = $this->mapResizeMode($mode);
-
-            return $image.'?x-oss-process=image/resize,m_'.$ossMode.',w_'.$width.',h_'.$height;
+            return $this->resizeAbsoluteUrl($image, $width, $height, $mode);
         }
 
         $cleanPath = ltrim($image, '/');
@@ -181,23 +179,83 @@ class StorageService
             return (new ImageService(self::STORAGE_PREFIX.$key))->resize($width, $height, $mode);
         }
 
-        $url     = $this->url($image);
-        $ossMode = $this->mapResizeMode($mode);
-        $driver  = $this->config['driver'];
+        return $this->appendCloudResizeParams($this->url($image), $width, $height, $mode);
+    }
 
-        if ($driver === 'oss') {
-            $sep = str_contains($url, '?') ? '&' : '?';
-
-            return $url.$sep.'x-oss-process=image/resize,m_'.$ossMode.',w_'.$width.',h_'.$height;
+    /**
+     * Resize an absolute http(s) URL. Only URLs served by our own storage
+     * (CDN domain or bucket endpoint) get cloud resize parameters; external
+     * URLs are returned unchanged so third-party links never get broken params.
+     */
+    protected function resizeAbsoluteUrl(string $url, int $width, int $height, ?string $mode): string
+    {
+        if (empty($this->config['is_s3'])) {
+            return $url;
         }
 
-        if ($driver === 'qiniu') {
-            $sep = str_contains($url, '?') ? '&' : '?';
+        $bases    = [rtrim($this->getBaseUrl(), '/')];
+        $endpoint = preg_replace('#^https?://#', '', rtrim((string) ($this->config['endpoint'] ?? ''), '/'));
 
-            return $url.$sep.'imageView2/1/w/'.$width.'/h/'.$height;
+        if ($endpoint !== '' && ! empty($this->config['bucket'])) {
+            $bases[] = 'https://'.$this->config['bucket'].'.'.$endpoint;
         }
 
-        return $url;
+        $isOwnUrl = false;
+        foreach ($bases as $base) {
+            if ($base !== '' && (str_starts_with($url, $base.'/') || str_starts_with($url, $base.'?'))) {
+                $isOwnUrl = true;
+                break;
+            }
+        }
+
+        if (! $isOwnUrl) {
+            return $url;
+        }
+
+        return $this->appendCloudResizeParams($url, $width, $height, $mode);
+    }
+
+    /**
+     * Append driver-specific cloud image resize parameters to a URL.
+     */
+    protected function appendCloudResizeParams(string $url, int $width, int $height, ?string $mode): string
+    {
+        // Cloud image services cannot raster-resize SVG vectors (and some
+        // objects have no image extension at all, e.g. /media/... keys).
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        $ext  = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        if ($ext === 'svg' || $width < 1 || $height < 1) {
+            return $url;
+        }
+
+        $driver = $this->config['driver'] ?? '';
+        $param  = match ($driver) {
+            'oss'   => 'x-oss-process=image/resize,m_'.$this->mapResizeMode($mode).',w_'.$width.',h_'.$height,
+            'cos'   => 'imageMogr2/'.$this->cosResizePath($width, $height, $mode),
+            'qiniu' => 'imageView2/1/w/'.$width.'/h/'.$height,
+            default => null,
+        };
+
+        if ($param === null) {
+            return $url;
+        }
+
+        $sep = str_contains($url, '?') ? '&' : '?';
+
+        return $url.$sep.$param;
+    }
+
+    /**
+     * Build a Tencent COS (Cloud Infinite imageMogr2) thumbnail rule matching
+     * local ImageService modes. Multiple directives are chained with "|".
+     */
+    protected function cosResizePath(int $width, int $height, ?string $mode): string
+    {
+        return match ($mode) {
+            'contain', 'resize' => 'thumbnail/'.$width.'x'.$height,
+            'pad'               => 'thumbnail/'.$width.'x'.$height.'/pad/1',
+            default             => 'thumbnail/!'.$width.'x'.$height.'r|imageMogr2/crop/'.$width.'x'.$height,
+        };
     }
 
     /**

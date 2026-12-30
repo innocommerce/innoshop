@@ -23,9 +23,41 @@
                          :description="__('panel/article.main_image_description')"/>
   </div>
 
+  {{-- 发布日期：前台展示的发布时间，可反选之前的时间补发历史文章（chuanmao/tickets#90） --}}
+  <div class="mb-3 col-12 col-md-6">
+    <x-common-form-input
+      name="published_at"
+      title="{{ __('panel/article.published_at') }}"
+      :value="old('published_at', ($article->published_at ?? $article->created_at ?? now())->format('Y-m-d H:i'))"
+      :readonly="true"
+      description="{{ __('panel/article.published_at_description') }}"
+    />
+  </div>
+
   <x-common-form-switch-radio :title="__('panel/common.whether_enable')" name="active"
                               :value="old('active', $article->active ?? true)" />
 
 </div>
 
 @hookinsert('panel.article.edit.basic.bottom')
+
+@push('footer')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var elem = document.querySelector('input[name="published_at"]');
+  if (!elem || typeof laydate === 'undefined') return;
+
+  var currentLang = document.documentElement.lang === 'zh-cn' ? 'cn' : 'en';
+  laydate.render({
+    elem: elem,
+    type: 'datetime',
+    format: 'yyyy-MM-dd HH:mm',
+    trigger: 'click',
+    lang: currentLang,
+    done: function (value) {
+      elem.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+});
+</script>
+@endpush

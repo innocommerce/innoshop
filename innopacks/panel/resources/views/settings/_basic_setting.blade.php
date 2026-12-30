@@ -84,9 +84,17 @@
                        value="{{ old('telephone', system_setting('telephone')) }}"
                        placeholder="{{ __('panel/setting.telephone') }}" />
 
+	    <x-common-form-input title="{{ __('panel/setting.contact_landline') }}" name="contact_landline"
+                       value="{{ old('contact_landline', system_setting('contact_landline')) }}"
+                       placeholder="86-28-12345678" />
+
 	    <x-common-form-input title="{{ __('panel/setting.email') }}" name="email"
                        value="{{ old('email', system_setting('email')) }}"
                        placeholder="{{ __('panel/setting.email') }}" />
+
+	    <x-common-form-image title="{{ __('panel/setting.whatsapp_qr') }}" name="whatsapp_qr"
+                       value="{{ old('whatsapp_qr', system_setting('whatsapp_qr')) }}"
+                       description="{{ __('panel/setting.whatsapp_qr_desc') }}" />
 	  </div>
 	</div>
 

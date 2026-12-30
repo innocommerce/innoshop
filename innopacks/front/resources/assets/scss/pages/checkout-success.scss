@@ -3,7 +3,8 @@ body.page-checkout-success {
     border: 1px solid #ECF0F4;
     padding: 20px 10px;
     max-width: 730px;
-    margin: 0 auto;
+    // breathing room: clear of the breadcrumb strip above and the footer below
+    margin: 28px auto 16px;
 
     @media (min-width: 768px) {
       padding: 30px;

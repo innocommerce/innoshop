@@ -319,7 +319,10 @@ class ImageService
         create_directories(dirname($outputPath));
 
         $manager = new ImageManager(new Driver);
-        $image   = $manager->decode($this->imagePath);
+        // decodePath(): decode() sniffs non-ASCII strings as binary image
+        // data, so a Chinese file path would be decoded as if it were
+        // content and always throw (#174).
+        $image = $manager->decodePath($this->imagePath);
 
         $this->applyResizeMode($image, $mode, $width, $height, $originalWidth, $originalHeight);
 

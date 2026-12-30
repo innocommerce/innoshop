@@ -1,4 +1,6 @@
 @extends('layouts.app')
+@section('title', \InnoShop\Front\Services\SeoHeadService::listingTitle('brands.index'))
+@section('description', \InnoShop\Front\Services\SeoHeadService::listingDescription('brands.index'))
 @section('body-class', 'page-brands')
 
 @section('content')

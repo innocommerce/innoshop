@@ -15,7 +15,7 @@
     @enderror
 
     @if(isset($error))
-      {{ $error }}
+      <div class="alert alert-warning">{{ $error }}</div>
     @endif
 
     <table class="table w-max-800 mx-auto mb-3 mb-md-5 checkout-success-table">

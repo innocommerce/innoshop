@@ -13,6 +13,9 @@
               <a class="accordion-button {{ $menuLink['active'] ? '' : 'collapsed' }}" href="{{ $menuLink['url'] }}">
                 <span class="icon"><i class="bi {{ $menuLink['icon'] ?? 'bi-house' }}"></i></span>
                 <span class="menu-text">{{ $menuLink['title'] }}</span>
+                @if(!empty($menuLink['badge']))
+                  <span class="badge bg-danger rounded-pill ms-auto">{{ $menuLink['badge'] }}</span>
+                @endif
               </a>
             @endif
           @else

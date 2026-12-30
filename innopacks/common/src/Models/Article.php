@@ -22,7 +22,11 @@ class Article extends BaseModel
     use Translatable;
 
     protected $fillable = [
-        'catalog_id', 'slug', 'position', 'viewed', 'author', 'image', 'active',
+        'catalog_id', 'slug', 'position', 'viewed', 'author', 'image', 'active', 'published_at',
+    ];
+
+    protected $casts = [
+        'published_at' => 'datetime',
     ];
 
     public function catalog(): BelongsTo
@@ -52,6 +56,18 @@ class Article extends BaseModel
     {
         return $this->belongsToMany(Product::class, 'article_products', 'article_id', 'product_id')
             ->withTimestamps();
+    }
+
+    /**
+     * Display date for the article: the operator-set publish date when
+     * present, otherwise the creation time. Use this in storefront views
+     * instead of touching created_at / published_at directly.
+     *
+     * @return mixed
+     */
+    public function getPublishDateAttribute(): mixed
+    {
+        return $this->published_at ?? $this->created_at;
     }
 
     /**

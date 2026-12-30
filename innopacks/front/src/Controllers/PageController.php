@@ -47,6 +47,12 @@ class PageController extends Controller
     /**
      * Show page by slug (consistent with product-{slug}, category-{slug}, article-{slug})
      *
+     * Slug must be matched exactly: PageRepo::builder()'s slug filter is a LIKE
+     * lookup (meant for the panel list search), so routing the front slugShow
+     * through it would let any substring URL render the first fuzzy hit — old
+     * slugs would keep returning 200 and compete with the new URL (soft 404s
+     * in GSC). Exact match + 404 lets the URL-redirect layer own old slugs.
+     *
      * @param  Request  $request
      * @return mixed
      * @throws Exception
@@ -55,7 +61,8 @@ class PageController extends Controller
     {
         $slug = $request->slug;
         $page = PageRepo::getInstance()
-            ->builder(['slug' => $slug, 'active' => true])
+            ->builder(['active' => true])
+            ->where('slug', $slug)
             ->firstOrFail();
 
         return $this->renderPage($page);

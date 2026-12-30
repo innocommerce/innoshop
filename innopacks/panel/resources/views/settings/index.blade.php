@@ -66,6 +66,19 @@
 
 @push('footer')
 <script>
+  const mailAccentPicker = document.getElementById('mail-accent-picker');
+  const mailAccentField = document.querySelector('input[name="mail_accent_color"]');
+  if (mailAccentPicker && mailAccentField) {
+    mailAccentPicker.addEventListener('input', function () {
+      mailAccentField.value = mailAccentPicker.value.toUpperCase();
+    });
+    mailAccentField.addEventListener('input', function () {
+      if (/^#[0-9a-fA-F]{6}$/.test(mailAccentField.value)) {
+        mailAccentPicker.value = mailAccentField.value;
+      }
+    });
+  }
+
   const countryCode = @json(old('country_code', system_setting('country_code')));
   const stateCode = @json(old('state_code', system_setting('state_code')));
   const locales = @json($locales);

@@ -11,6 +11,9 @@ namespace InnoShop\Panel\Controllers;
 
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use InnoShop\Aicore\Services\ProviderRegistry;
 use InnoShop\Common\Repositories\CatalogRepo;
 use InnoShop\Common\Repositories\CategoryRepo;
@@ -112,6 +115,108 @@ class SettingController
 
             return redirect($errorUrl)->withInput()->withErrors(['error' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * Test email sending with the SMTP settings currently on screen.
+     *
+     * The submitted values win over the stored ones, so a fresh SMTP account
+     * can be tried before it is saved. Nothing is persisted here.
+     *
+     * @param  Request  $request
+     * @return mixed
+     */
+    public function testEmail(Request $request): mixed
+    {
+        $request->validate([
+            'email' => 'required|email|max:100',
+        ]);
+
+        $recipient  = trim($request->input('email'));
+        $host       = trim((string) $this->settingFromRequest($request, 'smtp_host', 'smtp_host'));
+        $port       = (int) $this->settingFromRequest($request, 'smtp_port', 'smtp_port', 587);
+        $username   = trim((string) $this->settingFromRequest($request, 'smtp_username', 'smtp_username'));
+        $password   = (string) $this->settingFromRequest($request, 'smtp_password', 'smtp_password');
+        $encryption = strtolower((string) $this->settingFromRequest($request, 'smtp_encryption', 'smtp_encryption'));
+        $timeout    = (int) $this->settingFromRequest($request, 'smtp_timeout', 'smtp_timeout', 10);
+
+        // The sender address is optional: fall back to the SMTP username.
+        $fromAddress = trim((string) $this->settingFromRequest($request, 'mail_from_address', 'mail_from_address'));
+        if ($fromAddress === '') {
+            $fromAddress = $username !== '' ? $username : system_setting('email');
+        }
+
+        if ($host === '') {
+            return response()->json([
+                'success' => false,
+                'message' => panel_trans('setting_email.email_test_no_host'),
+            ], 400);
+        }
+
+        try {
+            Config::set('mail.default', 'smtp');
+            Config::set('mail.mailers.smtp', [
+                'transport'  => 'smtp',
+                'host'       => $host,
+                'port'       => $port,
+                'encryption' => $encryption,
+                'username'   => $username,
+                'password'   => $password,
+                'timeout'    => $timeout,
+            ]);
+            Config::set('mail.from.address', $fromAddress);
+            Config::set('mail.from.name', front_store_name());
+
+            // The mailer instance is cached, drop it so the new settings apply.
+            $mailManager = app('mail.manager');
+            if (method_exists($mailManager, 'purge')) {
+                $mailManager->purge('smtp');
+            }
+
+            $subject = panel_trans('setting_email.email_test_subject');
+            $body    = panel_trans('setting_email.email_test_body', [
+                'app'  => front_store_name(),
+                'time' => now()->toDateTimeString(),
+            ]);
+
+            // Mailer::raw() already sends the message; it returns nothing.
+            Mail::raw($body, function ($message) use ($recipient, $subject) {
+                $message->to($recipient)->subject($subject);
+            });
+
+            Log::info('Email test sent', ['to' => $recipient, 'host' => $host, 'port' => $port]);
+
+            return response()->json([
+                'success' => true,
+                'message' => panel_trans('setting_email.email_test_success', ['email' => $recipient]),
+            ]);
+        } catch (Throwable $e) {
+            Log::warning('Email test failed', ['to' => $recipient, 'error' => $e->getMessage()]);
+
+            return response()->json([
+                'success' => false,
+                'message' => panel_trans('setting_email.email_test_failed', ['message' => $e->getMessage()]),
+            ], 400);
+        }
+    }
+
+    /**
+     * Take a value from the request when the field was submitted, otherwise
+     * fall back to the stored setting.
+     *
+     * @param  Request  $request
+     * @param  string  $field
+     * @param  string  $setting
+     * @param  mixed  $default
+     * @return mixed
+     */
+    private function settingFromRequest(Request $request, string $field, string $setting, mixed $default = ''): mixed
+    {
+        if ($request->has($field)) {
+            return $request->input($field);
+        }
+
+        return system_setting($setting, $default);
     }
 
     /**

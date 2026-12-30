@@ -15,7 +15,7 @@
   <meta name="storage-base-url" content="{{ storage_url('') }}">
   <link rel="shortcut icon" href="{{ image_origin(system_setting('favicon', 'images/favicon.png')) }}">
   <link rel="stylesheet" href="{{ asset('vendor/element-plus/index.css') }}">
-  <link rel="stylesheet" href="{{ asset('build/panel/css/app.css') }}">
+  <link rel="stylesheet" href="{{ asset('build/panel/css/app.css').(is_file(public_path('build/panel/css/app.css')) ? '?v='.filemtime(public_path('build/panel/css/app.css')) : '') }}">
   <script src="{{ asset('vendor/jquery/jquery-3.7.1.min.js') }}"></script>
   <script src="{{ asset('vendor/vue/3.5/vue.global' . (config('app.debug') ? '' : '.prod') . '.js') }}"></script>
   <script src="{{ asset('vendor/element-plus/index.full.js') }}"></script>
@@ -93,6 +93,9 @@
           @endif
           @if (session('success'))
             <x-common-alert type="success" msg="{{ session('success') }}" class="mt-4"/>
+          @endif
+          @if (session('warning'))
+            <x-common-alert type="warning" msg="{{ session('warning') }}" class="mt-4"/>
           @endif
           @if (session('error'))
             <x-common-alert type="danger" msg="{{ session('error') }}" class="mt-4"/>

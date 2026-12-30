@@ -25,20 +25,35 @@ class OrderController extends Controller
      */
     public function pay(Request $request): mixed
     {
-        try {
-            $order      = Order::query()->where('number', $request->number)->firstOrFail();
-            $customerID = current_customer_id();
+        $order = Order::query()->where('number', $request->number)->firstOrFail();
 
-            // Logged-in user's order: must be the owner
-            // Guest order (customer_id=0): order number is the access credential
-            if ($order->customer_id > 0 && $order->customer_id !== $customerID) {
-                abort(403, 'Unauthorized access to order payment');
-            }
-
-            return PaymentService::getInstance($order)->pay();
-        } catch (Exception $e) {
-            return $e->getMessage();
+        // 与 PaymentController / PayPalController 保持同一套三层鉴权：
+        // 本人已登录、当前会话白名单（同浏览器下单）、或 URL ?token= 匹配 payment_token。
+        // 游客单（customer_id=0）不能只凭订单号打开收银台再让支付接口报 403。
+        if (! $this->canPayOrder($order, $request)) {
+            abort(403, 'Unauthorized access to order payment');
         }
+
+        return PaymentService::getInstance($order)->pay();
+    }
+
+    private function canPayOrder(Order $order, Request $request): bool
+    {
+        $customerId = current_customer_id();
+        if ($customerId > 0 && (int) $order->customer_id === $customerId) {
+            return true;
+        }
+
+        $whitelist = (array) session()->get('guest_payment_order_numbers', []);
+        if (in_array($order->number, $whitelist, true)) {
+            return true;
+        }
+
+        $storedToken   = (string) ($order->payment_token ?? '');
+        $suppliedToken = $request->query('token');
+
+        return $storedToken !== '' && is_string($suppliedToken) && $suppliedToken !== ''
+            && hash_equals($storedToken, $suppliedToken);
     }
 
     /**

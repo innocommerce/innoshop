@@ -13,6 +13,10 @@
 
 @section('content')
 <div class="card h-min-600" id="app">
+  @include('panel::setting-group-tabs', ['tabs' => [
+      ['title' => __('panel/menu.tax_rates'), 'route' => 'tax_rates.index'],
+      ['title' => __('panel/menu.tax_classes'), 'route' => 'tax_classes.index']
+  ]])
   <div class="card-body">
 
     <x-panel-data-data-search

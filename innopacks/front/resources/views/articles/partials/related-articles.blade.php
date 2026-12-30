@@ -39,7 +39,7 @@
               </h6>
               <div class="related-article-meta text-muted small">
                 <i class="bi bi-clock me-1"></i>
-                {{ $relatedArticle->created_at->format('Y-m-d') }}
+                {{ $relatedArticle->publish_date->format('Y-m-d') }}
                 @if($relatedArticle->viewed > 0)
                   <span class="ms-2">
                     <i class="bi bi-eye me-1"></i>

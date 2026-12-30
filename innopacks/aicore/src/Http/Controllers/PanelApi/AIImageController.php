@@ -48,7 +48,11 @@ class AIImageController extends BaseController
      */
     public function generate(Request $request): mixed
     {
+        // 出图可能跑十几分钟，把执行时限放宽；用完必须还原，
+        // 否则这个值会留在进程里（CLI / 长驻 worker 场景会把整个进程卡死）。
+        $previousTimeLimit = ini_get('max_execution_time');
         set_time_limit(660);
+
         try {
             $prompt = trim((string) $request->input('prompt', ''));
             if ($prompt === '' || mb_strlen($prompt) > 4000) {
@@ -114,6 +118,8 @@ class AIImageController extends BaseController
             ]);
 
             return json_fail($e->getMessage());
+        } finally {
+            set_time_limit((int) $previousTimeLimit);
         }
     }
 }
