@@ -191,6 +191,8 @@ class MediaService implements MediaInterface
     {
         try {
             $this->validatePathsNotEmpty($sourcePath, $destPath);
+            $this->validateSafePath($sourcePath);
+            $this->validateSafePath($destPath);
             $this->validateNotMovingToSubdirectory($sourcePath, $destPath);
 
             $sourceDirPath = $this->getFullPath($sourcePath);
@@ -291,6 +293,10 @@ class MediaService implements MediaInterface
     {
         try {
             $this->validateFilesNotEmpty($files);
+            $this->validateSafePath($basePath);
+            foreach ($files as $file) {
+                $this->validateSafePath((string) $file);
+            }
 
             foreach ($files as $file) {
                 $filePath = $this->getFullPath("$basePath/$file");
@@ -426,7 +432,10 @@ class MediaService implements MediaInterface
             }
         }
 
-        return $storageKey;
+        // Answer with the row's final key: a post-processor that runs inside
+        // registration (a plugin optimizing the upload) may relocate the row,
+        // and the client must receive the key that is actually live (#175).
+        return $mediaFile?->storage_key ?? $storageKey;
     }
 
     /**
@@ -542,18 +551,76 @@ class MediaService implements MediaInterface
      */
     protected function getFullPath(string $path): string
     {
-        $normalizedPath = ltrim($path, '/');
-        $fullPath       = public_path("$this->basePath/$normalizedPath");
+        $this->validateSafePath($path);
+
+        $normalizedPath = ltrim(preg_replace('#/+#', '/', str_replace('\\', '/', $path)), '/');
+        $fullPath       = rtrim(public_path("$this->basePath/$normalizedPath"), '/');
+
+        $realBasePath = realpath($this->fileBasePath);
+        if ($realBasePath === false) {
+            // Media root does not exist yet. The path contains no traversal
+            // segments, so the lexical path is already confined to the root.
+            return $fullPath;
+        }
 
         $realPath = realpath($fullPath);
         if ($realPath !== false) {
-            $realBasePath = realpath($this->fileBasePath);
-            if ($realBasePath !== false && str_starts_with($realPath, $realBasePath)) {
-                return $realPath;
+            if (! $this->isPathWithinBase($realPath, $realBasePath)) {
+                throw new Exception('Path traversal attack detected');
             }
+
+            return $realPath;
         }
 
-        return rtrim($fullPath, '/');
+        // Target does not exist yet (new upload, directory to create, ...):
+        // verify its nearest existing ancestor resolves inside the media root
+        // so a symlinked directory cannot redirect writes outside of it.
+        $ancestor = $fullPath;
+        while ($ancestor !== '' && ! file_exists($ancestor)) {
+            $parent = dirname($ancestor);
+            if ($parent === $ancestor) {
+                break;
+            }
+            $ancestor = $parent;
+        }
+
+        $realAncestor = realpath($ancestor);
+        if ($realAncestor === false || ! $this->isPathWithinBase($realAncestor, $realBasePath)) {
+            throw new Exception('Path traversal attack detected');
+        }
+
+        return $fullPath;
+    }
+
+    /**
+     * Reject null bytes and `..` segments before any path is resolved.
+     *
+     * Does not decode or rewrite the path, so legitimate file names containing
+     * "+" or "%" are preserved.
+     *
+     * @throws Exception
+     */
+    protected function validateSafePath(string $path): void
+    {
+        if (str_contains($path, "\0")) {
+            throw new Exception('Path traversal attack detected');
+        }
+
+        foreach (explode('/', str_replace('\\', '/', $path)) as $segment) {
+            if ($segment === '..') {
+                throw new Exception('Path traversal attack detected');
+            }
+        }
+    }
+
+    /**
+     * Whether a canonical path is the media root or lives inside it.
+     */
+    protected function isPathWithinBase(string $path, string $basePath): bool
+    {
+        $basePath = rtrim($basePath, DIRECTORY_SEPARATOR);
+
+        return $path === $basePath || str_starts_with($path, $basePath.DIRECTORY_SEPARATOR);
     }
 
     // ==================== Helper Methods ====================
