@@ -42,15 +42,25 @@ class LocaleController extends BaseController
      */
     public function switch(Request $request): RedirectResponse
     {
-        $admin      = current_admin();
-        $destCode   = $request->code;
-        $refererUrl = $request->headers->get('referer');
+        $admin    = current_admin();
+        $destCode = (string) $request->code;
+
+        // Only enabled locales may be activated.
+        if (! in_array($destCode, enabled_locale_codes(), true)) {
+            $destCode = App::getLocale();
+        }
 
         $admin->locale = $destCode;
         $admin->save();
         App::setLocale($destCode);
 
-        return redirect()->to($refererUrl);
+        // Redirect to the Referer path only: the header is client-controlled,
+        // so using it verbatim is an open redirect.
+        $referer = (string) $request->headers->get('referer', '');
+        $path    = $referer !== '' ? (string) (parse_url($referer, PHP_URL_PATH) ?: '/') : '/';
+        $query   = $referer !== '' ? (string) (parse_url($referer, PHP_URL_QUERY) ?? '') : '';
+
+        return redirect()->to($path.($query !== '' ? '?'.$query : ''));
     }
 
     /**

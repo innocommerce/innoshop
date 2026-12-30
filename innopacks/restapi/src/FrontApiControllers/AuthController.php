@@ -41,8 +41,10 @@ class AuthController extends BaseController
         try {
             $data = $request->only(['email', 'password', 'calling_code', 'telephone', 'code']);
 
-            // Register by SMS code
-            if (isset($data['calling_code']) && isset($data['telephone'])) {
+            // Register by SMS code — only when the shop allows phone auth.
+            // Otherwise phone fields in the payload must not switch the flow
+            // to the SMS path, which would bypass the credential checks.
+            if (isset($data['calling_code']) && isset($data['telephone']) && in_array(auth_method(), ['phone_only', 'both'], true)) {
                 $customer = AccountService::getInstance()->registerBySms($data);
                 auth('customer')->login($customer);
             } else {
@@ -76,8 +78,9 @@ class AuthController extends BaseController
         try {
             $data = $request->only(['email', 'password', 'calling_code', 'telephone', 'code']);
 
-            // Login by SMS code
-            if (isset($data['calling_code']) && isset($data['telephone'])) {
+            // Login by SMS code — only when the shop allows phone auth
+            // (same guard as register, and as the web LoginController).
+            if (isset($data['calling_code']) && isset($data['telephone']) && in_array(auth_method(), ['phone_only', 'both'], true)) {
                 $customer = AccountService::getInstance()->loginBySms($data);
                 auth('customer')->login($customer);
             } else {

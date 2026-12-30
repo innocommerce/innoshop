@@ -13,9 +13,9 @@ use InnoShop\Restapi\FrontApiControllers;
 Route::get('/', [FrontApiControllers\HomeController::class, 'base'])->name('home.base');
 Route::get('/settings', [FrontApiControllers\SettingController::class, 'index'])->name('settings.index');
 
-Route::post('/login', [FrontApiControllers\AuthController::class, 'login'])->name('login.index');
-Route::post('/register', [FrontApiControllers\AuthController::class, 'register'])->name('login.register');
-Route::post('/sms-code', [FrontApiControllers\AuthController::class, 'sendSmsCode'])->name('sms-code');
+Route::post('/login', [FrontApiControllers\AuthController::class, 'login'])->middleware('throttle:auth')->name('login.index');
+Route::post('/register', [FrontApiControllers\AuthController::class, 'register'])->middleware('throttle:auth')->name('login.register');
+Route::post('/sms-code', [FrontApiControllers\AuthController::class, 'sendSmsCode'])->middleware('throttle:sms-code')->name('sms-code');
 
 Route::post('/miniapp', [FrontApiControllers\MiniappController::class, 'index'])->name('miniapp.index');
 
@@ -69,7 +69,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/favorites/cancel', [FrontApiControllers\FavoriteController::class, 'cancel'])->name('favorites.cancel');
 
     Route::get('/reviews', [FrontApiControllers\ReviewController::class, 'index'])->name('reviews.index');
-    Route::post('/reviews', [FrontApiControllers\ReviewController::class, 'store'])->name('reviews.store');
+    Route::post('/reviews', [FrontApiControllers\ReviewController::class, 'store'])->middleware('throttle:reviews')->name('reviews.store');
     Route::delete('/reviews/{review}', [FrontApiControllers\ReviewController::class, 'destroy'])->name('reviews.destroy');
 
     Route::get('/addresses', [FrontApiControllers\AddressController::class, 'index'])->name('addresses.index');

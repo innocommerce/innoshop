@@ -11,6 +11,7 @@ namespace InnoShop\Restapi\FrontApiControllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use InnoShop\Common\Models\Order\Item;
 use InnoShop\Common\Models\Review;
 use InnoShop\Common\Repositories\ReviewRepo;
 use InnoShop\Common\Resources\ReviewListItem;
@@ -53,9 +54,29 @@ class ReviewController extends BaseController
     public function store(Request $request): mixed
     {
         try {
-            $data = $request->all();
+            $data = $request->validate([
+                'product_id'    => 'required_without:order_item_id|integer',
+                'order_item_id' => 'required_without:product_id|integer',
+                'rating'        => 'required|integer|between:1,5',
+                'content'       => 'nullable|string',
+            ]);
 
-            $data['customer_id'] = token_customer_id();
+            $customerId = token_customer_id();
+            if (empty($customerId)) {
+                return json_fail('Unauthorized', null, 401);
+            }
+
+            // A review tied to an order item may only reference the caller's
+            // own purchase — arbitrary items (other customers') are rejected.
+            if (! empty($data['order_item_id'])) {
+                $orderItem = Item::query()->find($data['order_item_id']);
+                if (! $orderItem || (int) ($orderItem->order->customer_id ?? 0) !== (int) $customerId) {
+                    return json_fail('Invalid order item', null, 403);
+                }
+                $data['product_id'] = $data['product_id'] ?? $orderItem->product_id;
+            }
+
+            $data['customer_id'] = $customerId;
 
             $review = ReviewRepo::getInstance()->create($data);
 
