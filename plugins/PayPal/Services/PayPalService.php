@@ -10,6 +10,8 @@
 namespace Plugin\PayPal\Services;
 
 use Exception;
+use InnoShop\Common\Libraries\Currency;
+use InnoShop\Common\Models\Order;
 use InnoShop\Front\Services\PaymentService;
 use Plugin\PayPal\Exceptions\PayPalGatewayException;
 use Srmklive\PayPal\Services\PayPal;
@@ -147,20 +149,49 @@ class PayPalService extends PaymentService
      */
     public function createOrder(): mixed
     {
-        $order = $this->order;
-        $total = round($order->total, 2);
+        $order  = $this->order;
+        $amount = self::resolveOrderAmount($order);
 
         return $this->paypalClient->createOrder([
             'intent'         => 'CAPTURE',
             'purchase_units' => [
                 [
                     'amount' => [
-                        'currency_code' => $order->currency_code,
-                        'value'         => $total,
+                        'currency_code' => $amount['currency'],
+                        'value'         => $amount['value'],
                     ],
-                    'description' => $order->number,
+                    'custom_id'    => $order->number,
+                    'reference_id' => $order->number,
+                    'description'  => $order->number,
                 ],
             ],
         ]);
+    }
+
+    /**
+     * Resolve the amount PayPal must charge for an order.
+     *
+     * The order total is stored in the store's base currency while
+     * currency_code/currency_value describe the currency the customer
+     * picked. Charging the raw total under the order currency would bill
+     * e.g. CNY 668 for an order the shop shows as CNY 4,809.60, so the
+     * amount has to be converted with the order's rate first.
+     *
+     * @param  Order  $order
+     * @return array{currency: string, value: string, float: float, decimals: int}
+     */
+    public static function resolveOrderAmount(Order $order): array
+    {
+        $currency = strtoupper((string) ($order->currency_code ?: system_setting('currency')));
+        $rate     = (float) ($order->currency_value ?: 1);
+        $amount   = (float) Currency::getInstance()->convertByRate((float) $order->total, $rate, $currency);
+        $decimals = (int) currency_decimal_place($currency);
+
+        return [
+            'currency' => $currency,
+            'value'    => number_format($amount, $decimals, '.', ''),
+            'float'    => $amount,
+            'decimals' => $decimals,
+        ];
     }
 }

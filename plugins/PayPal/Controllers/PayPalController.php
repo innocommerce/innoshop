@@ -64,6 +64,7 @@ class PayPalController
 
         try {
             $this->initPayPal($order);
+            $amount = PayPalService::resolveOrderAmount($order);
 
             $paypalOrder = $this->paypalClient->createOrder([
                 'intent'         => 'CAPTURE',
@@ -72,8 +73,8 @@ class PayPalController
                         'custom_id'  => $order->number,
                         'invoice_id' => $order->number,
                         'amount'     => [
-                            'currency_code' => strtoupper((string) $order->currency_code),
-                            'value'         => round((float) $order->total, 2),
+                            'currency_code' => $amount['currency'],
+                            'value'         => $amount['value'],
                         ],
                         'description' => $order->number,
                     ],
@@ -172,7 +173,7 @@ class PayPalController
         $boundNumber    = (string) ($remoteUnit['custom_id'] ?? ($remoteUnit['invoice_id'] ?? ''));
         $remoteCurrency = strtoupper((string) ($remoteUnit['amount']['currency_code'] ?? ''));
         $remoteValue    = (float) ($remoteUnit['amount']['value'] ?? 0);
-        $expectedCents  = (int) round((float) $order->total * 100);
+        $expectedCents  = (int) round(PayPalService::resolveOrderAmount($order)['float'] * 100);
 
         if ($boundNumber !== (string) $order->number
             || $remoteCurrency !== strtoupper((string) $order->currency_code)
@@ -218,7 +219,7 @@ class PayPalController
         $captured    = $captureUnit['amount'] ?? [];
 
         if ($isCompleted && ! empty($captured)
-            && (strtoupper((string) ($captured['currency_code'] ?? '')) !== strtoupper((string) $order->currency_code)
+            && (strtoupper((string) ($captured['currency_code'] ?? '')) !== PayPalService::resolveOrderAmount($order)['currency']
                 || (int) round((float) ($captured['value'] ?? 0) * 100) !== $expectedCents)) {
             $this->recordFailedPayment($order, $requestData, $result, $paypalOrderId);
             Log::warning('PayPal captured amount mismatch', ['order' => $orderNumber, 'captured' => $captured]);
@@ -231,7 +232,7 @@ class PayPalController
 
         PaymentRepo::getInstance()->createOrUpdatePayment($order->id, [
             'charge_id'    => $captureUnit['id'] ?? $paypalOrderId,
-            'amount'       => (float) ($captured['value'] ?? $order->total),
+            'amount'       => (float) ($captured['value'] ?? PayPalService::resolveOrderAmount($order)['float']),
             'handling_fee' => (float) ($captureUnit['seller_receivable_breakdown']['paypal_fee']['value'] ?? 0),
             'paid'         => $isCompleted,
             'reference'    => ['request' => $requestData, 'response' => $result],
