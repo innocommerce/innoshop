@@ -26,7 +26,7 @@
   <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('vendor/layer/3.5.1/layer.js') }}"></script>
   <script src="{{ asset('vendor/laydate/laydate.js') }}"></script>
-  <script src="{{ asset('build/panel/js/app.js') }}?v={{ filemtime(public_path('build/panel/js/app.js')) }}"></script>
+  <script src="{{ asset('build/panel/js/app.js') }}{{ is_file(public_path('build/panel/js/app.js')) ? '?v='.filemtime(public_path('build/panel/js/app.js')) : '' }}"></script>
   <script src="{{ asset('vendor/locale-modal/locale-modal.js') }}"></script>
   <script>
     const urls = {
