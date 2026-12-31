@@ -61,8 +61,8 @@ class ShipmentCreateTool extends BaseTool
             throw new InvalidArgumentException("Order [{$orderNumber}] not found.");
         }
 
-        if ($order->status === 'cancelled') {
-            throw new InvalidArgumentException('Cannot ship a cancelled order.');
+        if (in_array($order->status, [StateMachineService::CANCELLED, StateMachineService::REFUNDED], true)) {
+            throw new InvalidArgumentException('Cannot ship a cancelled or refunded order.');
         }
 
         $machine = StateMachineService::getInstance($order);

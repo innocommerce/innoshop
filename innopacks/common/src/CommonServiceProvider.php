@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use InnoShop\Common\Components\Base;
 use InnoShop\Common\Components\Forms;
@@ -64,6 +65,7 @@ class CommonServiceProvider extends ServiceProvider
     {
         load_settings();
         $this->registerConfig();
+        $this->applyForceHttpsScheme();
         $this->registerMigrations();
         $this->registerCommands();
         $this->registerDatabaseGuardCommands();
@@ -257,6 +259,17 @@ class CommonServiceProvider extends ServiceProvider
         $this->mergeConfigFrom($this->basePath.'config/innoshop.php', 'innoshop');
         if (installed()) {
             Config::set('app.debug', system_setting('debug', false));
+        }
+    }
+
+    /**
+     * Force generated URLs to HTTPS when config('app.force_https') is enabled.
+     * Read from config rather than env() so it survives config:cache.
+     */
+    private function applyForceHttpsScheme(): void
+    {
+        if (config('app.force_https')) {
+            URL::forceScheme('https');
         }
     }
 
@@ -473,7 +486,6 @@ class CommonServiceProvider extends ServiceProvider
             ]);
         }
     }
-
 
     /**
      * Sender name for outgoing mail. Read the default-locale store name

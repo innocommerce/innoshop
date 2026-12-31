@@ -86,10 +86,9 @@ class DefaultInboxRules
     public static function defaultAudiences(string $eventKey): array
     {
         return match ($eventKey) {
-            self::ORDER_UNPAID, self::ORDER_PAID, self::INQUIRY_BUYER_REPLIED, self::INQUIRY_CREATED => ['owner_supplier', 'panel_admins'],
-            self::ORDER_CANCELLED, self::ORDER_REFUNDED                                              => ['panel_admins'],
-            self::ORDER_SHIPPED, self::ORDER_COMPLETED, self::INQUIRY_REPLIED                        => ['order_customer'],
-            default                                                                                  => ['panel_admins'],
+            self::ORDER_UNPAID, self::ORDER_PAID, self::ORDER_CANCELLED, self::ORDER_REFUNDED, self::INQUIRY_BUYER_REPLIED, self::INQUIRY_CREATED => ['owner_supplier', 'panel_admins'],
+            self::ORDER_SHIPPED, self::ORDER_COMPLETED, self::INQUIRY_REPLIED                                                                     => ['order_customer'],
+            default                                                                                                                               => ['panel_admins'],
         };
     }
 

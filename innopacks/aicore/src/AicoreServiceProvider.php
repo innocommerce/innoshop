@@ -9,6 +9,7 @@
 
 namespace InnoShop\Aicore;
 
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use InnoShop\Aicore\Images\ImageDriverManager;
@@ -72,6 +73,9 @@ use InnoShop\Aicore\Tools\TaxClassListTool;
 use InnoShop\Aicore\Tools\TaxRateListTool;
 use InnoShop\Restapi\Middleware\EnsurePanelPermission;
 use InnoShop\Restapi\Middleware\EnsureUserIsAdmin;
+use Laravel\Ai\Ai;
+use Laravel\Ai\AiManager;
+use Laravel\Ai\Providers\DeepSeekProvider;
 
 class AicoreServiceProvider extends ServiceProvider
 {
@@ -96,6 +100,8 @@ class AicoreServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->registerCustomAiDrivers();
+
         if (! has_install_lock()) {
             return;
         }
@@ -106,6 +112,35 @@ class AicoreServiceProvider extends ServiceProvider
         $this->registerPanelRoutes();
         $this->registerPanelApiRoutes();
         $this->loadViewTemplates();
+    }
+
+    /**
+     * Register custom drivers for OpenAI-compatible providers that use the
+     * DeepSeek chat/completions gateway instead of OpenAiGateway (/responses).
+     */
+    private function registerCustomAiDrivers(): void
+    {
+        if (! class_exists(AiManager::class)) {
+            return;
+        }
+
+        Ai::extend('glm', function ($app, array $config) {
+            $config['driver'] = 'deepseek';
+
+            return new DeepSeekProvider(
+                $config,
+                $app->make(Dispatcher::class)
+            );
+        });
+
+        Ai::extend('minimax', function ($app, array $config) {
+            $config['driver'] = 'deepseek';
+
+            return new DeepSeekProvider(
+                $config,
+                $app->make(Dispatcher::class)
+            );
+        });
     }
 
     /**

@@ -168,6 +168,30 @@ class DefaultInboxRulesTest extends TestCase
         $this->assertSame(2, $service->unreadCount($admin));
     }
 
+    public function test_cancelled_and_refunded_orders_notify_owner_supplier_and_admins(): void
+    {
+        $this->requireSupplierPackage();
+        $this->clearNotifyBridgeFilters();
+
+        $admin    = Admin::query()->forceCreate(['name' => 'S', 'email' => 's-cancel@example.test', 'password' => bcrypt('x'), 'active' => 1, 'id' => 1]);
+        $supplier = $this->makeSupplier();
+        $service  = app(InboxService::class);
+
+        $order = $this->makeOrder(['supplier_id' => $supplier->id]);
+        $this->fireOrderStatus($order, 'cancelled');
+
+        $this->assertSame(1, $service->unreadCount($supplier), 'Merchant must be told the order was cancelled');
+        $this->assertSame(1, $service->unreadCount($admin));
+        $this->assertSame('order.cancelled', $service->latest($supplier, 1)->first()->data['event']);
+
+        $this->fireOrderStatus($order, 'refunded');
+        $this->assertSame(2, $service->unreadCount($supplier));
+        $this->assertSame(2, $service->unreadCount($admin));
+        $events = $service->latest($supplier, 5)->pluck('data')->pluck('event')->all();
+        $this->assertContains('order.cancelled', $events);
+        $this->assertContains('order.refunded', $events);
+    }
+
     public function test_order_supplier_null_and_missing_routes_never_throw(): void
     {
         $this->clearNotifyBridgeFilters();

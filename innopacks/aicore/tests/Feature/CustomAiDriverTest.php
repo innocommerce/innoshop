@@ -7,7 +7,7 @@
  * @license    https://opensource.org/licenses/OSL-3.0 Open Software License (OSL 3.0)
  */
 
-namespace Tests\Feature;
+namespace InnoShop\Aicore\Tests\Feature;
 
 use Laravel\Ai\Ai;
 use Laravel\Ai\Providers\DeepSeekProvider;
