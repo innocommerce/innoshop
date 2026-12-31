@@ -11,6 +11,8 @@ namespace InnoShop\Plugin;
 
 use Exception;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Routing\RouteCollection;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
@@ -423,13 +425,93 @@ class PluginServiceProvider extends ServiceProvider
         $adminRoutePath = "$pluginBasePath/$pluginCode/Routes/panel.php";
         if (file_exists($adminRoutePath)) {
             $adminName = panel_name();
+            /** @var Router $router */
+            $router     = $this->app['router'];
+            $coreRoutes = $router->getRoutes()->getRoutes();
             Route::prefix($adminName)
                 ->name('panel.')
                 ->middleware(['panel', 'admin_auth:admin'])
                 ->group(function () use ($adminRoutePath) {
                     $this->loadRoutesFrom($adminRoutePath);
                 });
+            $this->removeConflictingPluginRoutes($router, $coreRoutes, (string) $pluginCode);
         }
+    }
+
+    /**
+     * Keep core panel routes ahead of plugin routes. A plugin defining a bare "/"
+     * route inside Routes/panel.php would otherwise register panel.index with URI
+     * panel and overwrite the dashboard route with the plugin's controller.
+     *
+     * @param  Router  $router
+     * @param  array  $coreRoutes  Route objects registered before this plugin's panel routes.
+     * @param  string  $pluginCode
+     * @return void
+     */
+    protected function removeConflictingPluginRoutes(Router $router, array $coreRoutes, string $pluginCode): void
+    {
+        $coreIds     = [];
+        $coreNames   = [];
+        $coreUriKeys = [];
+
+        foreach ($coreRoutes as $route) {
+            $coreIds[spl_object_id($route)] = true;
+            if ($name = $route->getName()) {
+                $coreNames[$name] = true;
+            }
+            foreach ($route->methods() as $method) {
+                $coreUriKeys[$method.'|'.$route->getDomain().$route->uri()] = true;
+            }
+        }
+
+        $pluginRoutes = [];
+        foreach ($router->getRoutes()->getRoutes() as $route) {
+            if (! isset($coreIds[spl_object_id($route)])) {
+                $pluginRoutes[] = $route;
+            }
+        }
+
+        if (! $pluginRoutes) {
+            return;
+        }
+
+        $blockedIds  = [];
+        $blockedUris = [];
+        $keptRoutes  = [];
+        foreach ($pluginRoutes as $route) {
+            $conflictName = ($name = $route->getName()) && isset($coreNames[$name]) ? $name : null;
+            $conflictUri  = false;
+            foreach ($route->methods() as $method) {
+                if (isset($coreUriKeys[$method.'|'.$route->getDomain().$route->uri()])) {
+                    $conflictUri = true;
+                    break;
+                }
+            }
+
+            if ($conflictName !== null || $conflictUri) {
+                $blockedIds[spl_object_id($route)] = true;
+                $blockedUris[]                     = $route->methods()[0].' '.$route->uri().($name ? " ({$name})" : '');
+            } else {
+                $keptRoutes[] = $route;
+            }
+        }
+
+        if (! $blockedIds) {
+            return;
+        }
+
+        $collection = new RouteCollection;
+        foreach (array_merge($coreRoutes, $keptRoutes) as $route) {
+            $collection->add($route);
+        }
+        $collection->refreshNameLookups();
+        $collection->refreshActionLookups();
+        $router->setRoutes($collection);
+
+        Log::warning("Plugin '{$pluginCode}' panel routes conflict with existing routes and were skipped", [
+            'plugin' => $pluginCode,
+            'routes' => $blockedUris,
+        ]);
     }
 
     /**

@@ -92,9 +92,10 @@
                        value="{{ old('email', system_setting('email')) }}"
                        placeholder="{{ __('panel/setting.email') }}" />
 
-	    <x-common-form-image title="{{ __('panel/setting.whatsapp_qr') }}" name="whatsapp_qr"
-                       value="{{ old('whatsapp_qr', system_setting('whatsapp_qr')) }}"
-                       description="{{ __('panel/setting.whatsapp_qr_desc') }}" />
+	    <x-common-form-input title="{{ __('panel/setting.whatsapp') }}" name="whatsapp"
+	                       value="{{ old('whatsapp', system_setting('whatsapp')) }}"
+	                       placeholder="+8613800138000"
+	                       description="{{ __('panel/setting.whatsapp_desc') }}" />
 	  </div>
 	</div>
 
