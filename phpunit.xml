@@ -15,6 +15,7 @@
             <directory>innopacks/install/tests</directory>
             <directory>innopacks/aicore/tests</directory>
             <directory>plugins/*/Tests</directory>
+            <directory>tests</directory>
         </testsuite>
     </testsuites>
     <source>
